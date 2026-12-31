@@ -1,0 +1,2362 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1220" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>PrestaControl Pro</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <style>
+    :root, [data-theme="light"] {
+      --primary: #0d9488;
+      --primary-dark: #0f766e;
+      --primary-soft: #ccfbf1;
+      --primary-glow: rgba(13, 148, 136, 0.24);
+      --bg: #f1f5f9;
+      --shell-bg: #e2e8f0;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --text: #0f172a;
+      --muted: #475569;
+      --placeholder: #64748b;
+      --border: #cbd5e1;
+      --danger: #e11d48;
+      --danger-bg: #ffe4e6;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --success: #047857;
+      --success-bg: #d1fae5;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --wa: #16a34a;
+      --tg: #0088cc;
+      --radius: 16px;
+      --radius-sm: 12px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06);
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      --primary: #14b8a6;
+      --primary-dark: #0f766e;
+      --primary-soft: rgba(20, 184, 166, 0.18);
+      --primary-glow: rgba(20, 184, 166, 0.30);
+      --bg: #0b1220;
+      --shell-bg: #020617;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --text: #f1f5f9;
+      --muted: #cbd5e1;
+      --placeholder: #94a3b8;
+      --border: #334155;
+      --danger: #fb7185;
+      --danger-bg: rgba(225, 29, 72, 0.18);
+      --warning: #fbbf24;
+      --warning-bg: rgba(217, 119, 6, 0.18);
+      --success: #34d399;
+      --success-bg: rgba(5, 150, 105, 0.18);
+      --info: #60a5fa;
+      --info-bg: rgba(37, 99, 235, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: rgba(20, 184, 166, 0.22);
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--shell-bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    button, .btn, .tab-btn, .nav-item, .icon-btn, a.btn {
+      touch-action: manipulation;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.12s ease, border-color 0.12s ease;
+    }
+    button:active, .btn:active, .tab-btn:active, .nav-item:active, .icon-btn:active, a.btn:active {
+      transform: scale(0.95) !important;
+      box-shadow: 0 0 0 3px var(--primary-glow) !important;
+      filter: brightness(1.08);
+    }
+    button:disabled { opacity: 0.6; cursor: wait; }
+    .is-active, [aria-pressed="true"] {
+      background: var(--primary) !important;
+      color: #ffffff !important;
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 2px var(--primary-glow);
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    @media (min-width: 520px) {
+      .app-shell { box-shadow: 0 0 48px rgba(0, 0, 0, 0.45); }
+    }
+
+    .pin-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right, #14b8a6 0%, #0f766e 38%, #0f172a 100%);
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 120;
+    }
+    .pin-overlay[hidden] { display: none !important; pointer-events: none !important; }
+    .pin-box {
+      width: 100%;
+      max-width: 350px;
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 24px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .pin-input {
+      width: 100%;
+      padding: 13px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 1.05rem;
+      letter-spacing: 0.08em;
+      text-align: center;
+      font-weight: 800;
+      margin: 12px 0 8px;
+      outline: none;
+    }
+    .lock-msg { font-size: 0.78rem; color: #fecdd3; min-height: 18px; margin-bottom: 8px; font-weight: 600; }
+
+    .app-bar {
+      background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+      color: #fff;
+      padding: calc(12px + var(--safe-top)) 14px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+    .app-bar-brand { display: flex; align-items: center; gap: 10px; }
+    .app-bar-badge {
+      width: 36px; height: 36px; border-radius: 11px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 1.1rem;
+    }
+    .app-bar h1 { font-size: 1.02rem; font-weight: 800; }
+    .app-bar p { font-size: 0.72rem; opacity: 0.92; margin-top: 1px; }
+    .bar-actions { display: flex; gap: 6px; }
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #fff;
+      width: 34px; height: 34px; border-radius: 10px;
+      font-size: 0.9rem; display: inline-flex; align-items: center; justify-content: center;
+    }
+
+    .app-content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 12px 12px calc(92px + var(--safe-bottom));
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-sm);
+    }
+    .promo-carousel {
+      position: relative;
+      margin-bottom: 10px;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .promo-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      gap: 8px;
+      scrollbar-width: none;
+    }
+    .promo-track::-webkit-scrollbar { display: none; }
+    .promo-banner {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      background: linear-gradient(135deg, rgba(13, 148, 136, 0.22), rgba(29, 78, 216, 0.18));
+      border: 1px solid var(--primary);
+      border-radius: 14px;
+      padding: 12px 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 86px;
+    }
+    .promo-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .promo-dot {
+      width: 8px; height: 8px; border-radius: 999px;
+      background: var(--border); border: none; padding: 0;
+    }
+    .promo-dot.is-active { width: 20px; background: var(--primary); }
+    .promo-item-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .promo-tag {
+      display: inline-block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--primary);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .promo-title { font-size: 0.88rem; font-weight: 800; color: var(--text); }
+    .promo-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; line-height: 1.3; }
+    .promo-img {
+      width: 58px; height: 58px; border-radius: 12px; object-fit: cover;
+      border: 1px solid var(--border); flex-shrink: 0; background: var(--surface-alt);
+    }
+
+    .notice-box {
+      background: var(--warning-bg);
+      border: 1px solid var(--warning);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 8px; }
+    .kpi { background: var(--surface); border-radius: 14px; padding: 11px 12px; border: 1px solid var(--border); }
+    .kpi span { font-size: 0.65rem; color: var(--muted); font-weight: 700; text-transform: uppercase; display: block; }
+    .kpi strong { font-size: 1.08rem; color: var(--text); margin-top: 3px; display: block; }
+    .kpi.danger strong { color: var(--danger); }
+    .kpi.success strong { color: var(--success); }
+    .kpi.info strong { color: var(--info); }
+
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; scrollbar-width: none; }
+    .tabs::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .search-bar, input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+    input::placeholder, textarea::placeholder { color: var(--placeholder); opacity: 1; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-glow); }
+
+    .form-group { margin-bottom: 10px; }
+    .form-group label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; }
+    .section-title {
+      font-size: 0.76rem; font-weight: 800; color: var(--primary);
+      text-transform: uppercase; letter-spacing: 0.05em;
+      margin: 12px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+    }
+
+    .actions { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .actions-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .btn {
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      text-decoration: none;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-wa { background: var(--wa); color: #fff; }
+    .btn-tg { background: var(--tg); color: #fff; }
+    .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border-color: var(--danger); }
+    .btn-sm { padding: 7px 10px; font-size: 0.72rem; flex: 1; }
+
+    .badge { padding: 4px 9px; border-radius: 999px; font-size: 0.66rem; font-weight: 800; white-space: nowrap; }
+    .badge-ok { background: var(--success-bg); color: var(--success); }
+    .badge-warn { background: var(--warning-bg); color: var(--warning); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge-pend { background: var(--info-bg); color: var(--info); }
+
+    .avatar-sm {
+      width: 44px; height: 44px; border-radius: 12px; object-fit: cover;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.05rem; flex-shrink: 0; border: 1px solid var(--border);
+    }
+    .avatar-lg {
+      width: 78px; height: 78px; border-radius: 20px; object-fit: cover;
+      background: var(--primary-soft); color: var(--primary);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1.7rem; margin: 0 auto 8px; border: 2px solid var(--primary);
+    }
+
+    .client-name { font-size: 0.96rem; font-weight: 800; color: var(--text); }
+    .client-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+    .metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+      margin: 10px 0; padding: 9px; background: var(--surface-alt);
+      border-radius: 12px; text-align: center; border: 1px solid var(--border);
+    }
+    .metrics span { font-size: 0.62rem; color: var(--muted); display: block; font-weight: 700; text-transform: uppercase; }
+    .metrics strong { font-size: 0.88rem; color: var(--text); margin-top: 2px; display: block; }
+
+    .debt-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-top: 8px;
+    }
+    .debt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.78rem;
+    }
+    .debt-row:last-child { border-bottom: none; }
+
+    .img-preview { width: 100%; max-height: 150px; object-fit: cover; border-radius: 12px; border: 1px solid var(--border); margin-top: 6px; display: none; }
+    .img-preview.show { display: block; }
+
+    .bottom-nav {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 6px 4px calc(8px + var(--safe-bottom));
+      flex-shrink: 0; z-index: 20;
+    }
+    .nav-item {
+      background: transparent; border: 1px solid transparent;
+      color: var(--muted); font-size: 0.66rem; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      padding: 6px 12px; border-radius: 12px;
+    }
+
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.74);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 90;
+    }
+    .sheet-backdrop[hidden] { display: none !important; pointer-events: none !important; }
+    .sheet {
+      background: var(--surface);
+      color: var(--text);
+      width: 100%;
+      max-width: 490px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 16px;
+    }
+    .inv-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 0.8rem; gap: 8px; }
+    .empty { text-align: center; padding: 24px 14px; color: var(--muted); font-size: 0.86rem; }
+    .hidden { display: none !important; }
+    .chat-box {
+      background: var(--surface-alt); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; max-height: 220px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;
+    }
+    .chat-msg { padding: 8px 11px; border-radius: 12px; font-size: 0.8rem; max-width: 88%; line-height: 1.35; }
+    .chat-msg small { display: block; font-size: 0.62rem; opacity: 0.78; margin-top: 2px; }
+    .chat-msg.user { background: var(--primary); color: #fff; align-self: flex-end; }
+    .chat-msg.admin { background: var(--surface); color: var(--text); border: 1px solid var(--border); align-self: flex-start; }
+    .chat-msg-actions { display: flex; gap: 8px; margin-top: 6px; font-size: 0.68rem; }
+    .chat-msg-btn {
+      background: rgba(15, 23, 42, 0.14);
+      color: inherit;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.66rem;
+      font-weight: 700;
+    }
+    .chat-msg.admin .chat-msg-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .invoice-paper {
+      background: #ffffff;
+      color: #0f172a;
+      border: 2px dashed #94a3b8;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+    .invoice-paper .inv-head {
+      display: flex; justify-content: space-between; border-bottom: 2px solid #0d9488;
+      padding-bottom: 8px; margin-bottom: 8px;
+    }
+    .invoice-paper .inv-row { border-bottom: 1px solid #e2e8f0; color: #0f172a; }
+    .invoice-paper .inv-total {
+      display: flex; justify-content: space-between; margin-top: 8px; padding-top: 8px;
+      border-top: 2px solid #0f172a; font-size: 0.95rem; font-weight: 800; color: #0f172a;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #invoicePrintArea, #invoicePrintArea * { visibility: visible; }
+      #invoicePrintArea { position: fixed; inset: 0; border: none; border-radius: 0; padding: 24px; background: #fff !important; color: #000 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Bloqueo PIN / Clave Alfanumérica / Huella (WebAuthn) -->
+    <div class="pin-overlay" id="pinOverlay" hidden>
+      <div class="pin-box">
+        <div style="font-size:2rem;margin-bottom:6px;">🔐</div>
+        <h2 style="font-size:1.2rem;font-weight:800;">PrestaControl Pro</h2>
+        <p style="font-size:0.78rem;opacity:0.9;margin-top:4px;">Ingresa tu clave (PIN o alfanumérica) o usa tu huella.</p>
+        <input type="password" id="pinUnlockInput" class="pin-input" placeholder="Clave o PIN" />
+        <p id="pinErrorMsg" class="lock-msg"></p>
+        <button type="button" id="btnUnlock" class="btn btn-primary" style="width:100%;margin-bottom:8px;">Desbloquear con Clave</button>
+        <button type="button" id="btnUnlockBio" class="btn btn-outline" style="width:100%;background:rgba(255,255,255,0.12);color:#fff;border-color:rgba(255,255,255,0.3);">👆 Desbloquear con Huella</button>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="app-bar">
+      <div class="app-bar-brand">
+        <div class="app-bar-badge">$</div>
+        <div>
+          <h1 id="headerTitle">PrestaControl Pro</h1>
+          <p id="headerSub">Panel del Operador</p>
+        </div>
+      </div>
+      <div class="bar-actions">
+        <button type="button" id="btnNotifApp" class="icon-btn" title="Notificaciones">🔔</button>
+        <button type="button" id="btnThemeToggle" class="icon-btn" title="Cambiar tema" aria-pressed="false">🌙</button>
+        <button type="button" id="btnInstallApp" class="icon-btn" title="Instalar PWA">⬇</button>
+        <button type="button" id="btnUpdateApp" class="icon-btn" title="Actualizar App">🔄</button>
+        <button type="button" id="btnLockApp" class="icon-btn hidden" title="Bloquear panel">🔒</button>
+      </div>
+    </header>
+
+    <main class="app-content">
+      <!-- ==================== MODO OPERADOR ==================== -->
+      <div id="operatorMode">
+        <div id="opTabLoans">
+          <section class="kpi-grid" id="kpiGrid"></section>
+
+          <div class="actions" style="margin-bottom:10px;">
+            <button type="button" id="btnImportClient" class="btn btn-primary">📥 Importar ficha de cliente</button>
+            <button type="button" id="btnNewLoan" class="btn btn-outline">+ Nuevo préstamo</button>
+          </div>
+
+          <div class="tabs" id="filterTabs">
+            <button type="button" class="tab-btn is-active" data-filter="todos" aria-pressed="true">Todos</button>
+            <button type="button" class="tab-btn" data-filter="poraprobar" aria-pressed="false">Por aprobar</button>
+            <button type="button" class="tab-btn" data-filter="vencidos" aria-pressed="false">Vencidos</button>
+            <button type="button" class="tab-btn" data-filter="aldia" aria-pressed="false">Al día</button>
+            <button type="button" class="tab-btn" data-filter="pagados" aria-pressed="false">Pagados</button>
+          </div>
+
+          <input type="search" id="searchInput" class="search-bar" placeholder="Buscar por nombre, cédula o teléfono..." style="margin-bottom:10px;" />
+          <div id="loansList"></div>
+        </div>
+
+        <!-- TAB AJUSTES (incluye Panel de Publicidad Editable) -->
+        <div id="opTabSettings" class="hidden">
+          <div class="card">
+            <div class="client-name" style="margin-bottom:8px;">📣 Carrusel de Publicidad (Múltiples Anuncios)</div>
+            <p class="client-sub" style="margin-bottom:8px;">Agrega varios anuncios; se desplazan automáticamente y el usuario puede deslizarlos en <strong>Cobros</strong> y <strong>Mi Menú</strong>.</p>
+            <div id="promoManagerList" style="margin-bottom:8px;"></div>
+            <div class="form-group">
+              <label>Etiqueta / Badge</label>
+              <input type="text" id="cfgPromoTag" placeholder="PROMO" />
+            </div>
+            <div class="form-group">
+              <label>Título del anuncio</label>
+              <input type="text" id="cfgPromoTitle" placeholder="¡Aumenta tu línea de crédito al instante!" />
+            </div>
+            <div class="form-group">
+              <label>Descripción / Oferta</label>
+              <textarea id="cfgPromoDesc" rows="2" placeholder="Solicita tu crédito adicional del 16 o fin de mes..."></textarea>
+            </div>
+            <div class="actions" style="margin-bottom:8px;">
+              <div class="form-group">
+                <label>Enlace CTA (opcional)</label>
+                <input type="url" id="cfgPromoUrl" placeholder="https://..." />
+              </div>
+              <div class="form-group">
+                <label>Imagen del anuncio</label>
+                <input type="file" accept="image/*" id="cfgPromoImgFile" />
+              </div>
+            </div>
+            <img id="prevPromoImg" class="img-preview" alt="Vista previa anuncio" />
+            <div class="actions" style="margin-top:8px;">
+              <button type="button" id="btnTogglePromo" class="btn btn-outline">Activar / Desactivar</button>
+              <button type="button" id="btnSavePromo" class="btn btn-primary">+ Agregar / Guardar Anuncio</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="client-name" style="margin-bottom:6px;">🚀 Planilla de Subida Automática (Cualquier Servidor)</div>
+            <p class="client-sub" style="margin-bottom:8px;">Sube la app completa (archivos + respaldo JSON/AES) a GitHub, Cloudflare/Webhook, S3/R2, FTP/PHP o Apps Script.</p>
+            <div class="form-group">
+              <label>Tipo de servidor destino</label>
+              <select id="deployProvider">
+                <option value="webhook">Webhook / API / Cloudflare / Render / VPS (POST)</option>
+                <option value="github">GitHub Contents API (Repo / Rama)</option>
+                <option value="gas">Google Apps Script (/exec)</option>
+                <option value="ftp_php">Servidor PHP / cPanel (deploy.php)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Endpoint / URL del servidor o repo</label>
+              <input type="url" id="deployEndpoint" placeholder="https://api.github.com/repos/usuario/repo o https://tu-servidor/deploy" />
+            </div>
+            <div class="actions" style="margin-bottom:8px;">
+              <div class="form-group">
+                <label>Rama / Carpeta</label>
+                <input type="text" id="deployBranch" placeholder="main o /public_html/app" />
+              </div>
+              <div class="form-group">
+                <label>Token / API Key (opcional)</label>
+                <input type="password" id="deployToken" placeholder="ghp_... o Bearer token" />
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Incluir en el paquete de subida</label>
+              <select id="deployIncludeBackup">
+                <option value="full">App completa + Respaldo JSON (loans, cfg, inbox)</option>
+                <option value="backup_only">Solo Respaldo JSON de datos</option>
+                <option value="manifest_only">Manifiesto de archivos + Respaldo</option>
+              </select>
+            </div>
+            <div class="actions" style="margin-bottom:8px;">
+              <button type="button" id="btnSaveDeployCfg" class="btn btn-outline">Guardar Planilla</button>
+              <button type="button" id="btnRunAutoDeploy" class="btn btn-primary">⬆ Subir App + Respaldo</button>
+            </div>
+            <button type="button" id="btnExportFullBundle" class="btn btn-outline" style="width:100%;margin-bottom:8px;">📦 Descargar Paquete Completo (App + Respaldo JSON)</button>
+            <div class="actions">
+              <button type="button" id="btnCopyGasCode" class="btn btn-outline btn-sm">📋 Copiar Código Apps Script</button>
+              <a href="https://script.google.com/home/start" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="text-align:center;">🔗 Abrir Google Apps Script</a>
+            </div>
+            <div class="actions" style="margin-top:8px;">
+              <button type="button" id="btnTestSound" class="btn btn-outline btn-sm">🔊 Probar sonido de notificación</button>
+            </div>
+            <p class="client-sub" id="deployStatusMsg" style="margin-top:6px;"></p>
+          </div>
+
+          <div class="card">
+            <div class="client-name" style="margin-bottom:8px;">🔔 Notificaciones del Sistema</div>
+            <p class="client-sub" id="notifStatusText" style="margin-bottom:8px;">Activa las notificaciones para recibir alertas de cobros, registros y mensajes.</p>
+            <div class="actions">
+              <button type="button" id="btnEnableNotif" class="btn btn-primary">Activar notificaciones</button>
+              <button type="button" id="btnTestNotif" class="btn btn-outline">Probar alerta</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="client-name" style="margin-bottom:8px;">🔐 Seguridad: Clave Alfanumérica y Huella</div>
+            <div class="form-group">
+              <label>Nueva Clave o PIN (numérico o alfanumérico, mín. 4 caracteres)</label>
+              <input type="password" id="cfgPin" placeholder="Ej. 1234 o Presta2026!" />
+            </div>
+            <div class="form-group">
+              <label>Auto-bloqueo por inactividad (min)</label>
+              <input type="number" id="cfgIdleMinutes" min="0" max="120" />
+            </div>
+            <div class="actions">
+              <button type="button" id="btnSetupBio" class="btn btn-outline">👆 Activar Huella</button>
+              <button type="button" id="btnSaveSecurity" class="btn btn-primary">Guardar Seguridad</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="client-name" style="margin-bottom:8px;">🎨 Tema visual (sin recargar formularios)</div>
+            <div class="actions-row">
+              <button type="button" class="btn btn-outline btn-sm theme-choice" data-theme-choice="dark" aria-pressed="false">Oscuro</button>
+              <button type="button" class="btn btn-outline btn-sm theme-choice" data-theme-choice="light" aria-pressed="false">Claro</button>
+              <button type="button" class="btn btn-outline btn-sm theme-choice" data-theme-choice="auto" aria-pressed="false">Auto</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="client-name" style="margin-bottom:6px;">🏷️ Nombre e Identidad de la App</div>
+            <div class="form-group">
+              <label for="appNameInput">Nombre visible de la app</label>
+              <input type="text" id="appNameInput" placeholder="Ej: PrestaControl Pro" />
+            </div>
+            <div class="actions">
+              <button type="button" id="btnSaveAppName" class="btn btn-primary btn-sm">💾 Guardar Nombre</button>
+              <button type="button" id="btnInstallAppCard" class="btn btn-outline btn-sm">📲 Instalar como App</button>
+            </div>
+          </div>
+
+                    <div class="card">
+            <div class="client-name" style="margin-bottom:6px;">🔗 Enlaces para Enviar a Clientes</div>
+            <div class="form-group">
+              <label>Registro (?registro=1)</label>
+              <input type="text" id="inviteLinkInput" readonly style="margin-bottom:6px;" />
+              <div class="actions-row">
+                <button type="button" id="btnCopyInvite" class="btn btn-primary btn-sm">Copiar</button>
+                <a id="inviteWaBtn" class="btn btn-wa btn-sm" target="_blank" rel="noopener">WhatsApp</a>
+                <a id="inviteTgBtn" class="btn btn-tg btn-sm" target="_blank" rel="noopener">Telegram</a>
+              </div>
+            </div>
+            <div class="form-group" style="margin-top:10px;">
+              <label>Acceso / Login (?login=1)</label>
+              <input type="text" id="loginLinkInput" readonly style="margin-bottom:6px;" />
+              <div class="actions-row">
+                <button type="button" id="btnCopyLoginLink" class="btn btn-outline btn-sm">Copiar</button>
+                <a id="loginWaBtn" class="btn btn-wa btn-sm" target="_blank" rel="noopener">WhatsApp</a>
+                <a id="loginTgBtn" class="btn btn-tg btn-sm" target="_blank" rel="noopener">Telegram</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="client-name" style="margin-bottom:6px;">⚙️ Reglas y Pago Móvil del Operador</div>
+            <div class="actions" style="margin-bottom:8px;">
+              <div class="form-group"><label>Interés (%)</label><input type="number" id="cfgInteres" min="0" /></div>
+              <div class="form-group"><label>Mora diaria ($)</label><input type="number" id="cfgMora" step="0.5" min="0" /></div>
+            </div>
+            <div class="form-group"><label>Teléfono Operador (WhatsApp / Pago Móvil)</label><input type="tel" id="cfgOwnerTel" /></div>
+            <div class="actions" style="margin-bottom:8px;">
+              <div class="form-group"><label>Banco Pago Móvil</label><input type="text" id="cfgOwnerBanco" placeholder="0191" /></div>
+              <div class="form-group"><label>Cédula Pago Móvil</label><input type="text" id="cfgOwnerCedula" placeholder="20770795" /></div>
+            </div>
+            <button type="button" id="btnSaveRules" class="btn btn-primary" style="width:100%;">Guardar Reglas</button>
+          </div>
+
+          <div class="card">
+            <div class="client-name" style="margin-bottom:6px;">🛡️ Respaldo Cifrado AES-GCM y Base Local</div>
+            <div class="actions" style="margin-bottom:8px;">
+              <button type="button" id="btnExportJson" class="btn btn-outline">Exportar JSON</button>
+              <button type="button" id="btnExportEnc" class="btn btn-primary">Respaldo AES-GCM</button>
+            </div>
+            <div class="actions">
+              <button type="button" id="btnImportEnc" class="btn btn-outline">Importar Cifrado</button>
+              <button type="button" id="btnRestoreIdb" class="btn btn-outline">Recuperar IndexedDB</button>
+            </div>
+            <input type="file" id="importEncFile" accept=".json,.enc" hidden />
+          </div>
+
+          <div class="card">
+            <div class="client-name" style="margin-bottom:6px;">☁️ Sincronización híbrida opcional (/exec)</div>
+            <div class="form-group"><label>URL /exec</label><input type="url" id="cfgSyncUrl" /></div>
+            <div class="form-group"><label>Sync Key</label><input type="password" id="cfgSyncKey" /></div>
+            <div class="actions">
+              <button type="button" id="btnSaveSync" class="btn btn-primary">Guardar</button>
+              <button type="button" id="btnTestSync" class="btn btn-outline">Probar Conexión</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB BUZÓN (incluye solicitudes de crédito / aumento del cliente) -->
+        <div id="opTabInbox" class="hidden">
+          <div class="card">
+            <div class="client-name">Buzón de Mensajes y Solicitudes</div>
+            <p class="client-sub">Aquí llegan chats, solicitudes de crédito/aumento y recuperaciones.</p>
+          </div>
+          <div id="inboxList"></div>
+        </div>
+
+        <!-- TAB COBROS (Publicidad + Aviso de cobro + Resumen de Cobros / Capital + Deudas múltiples por corte 16 / Fin de mes) -->
+        <div id="opTabReminders" class="hidden">
+          <div id="promoBannerReminders"></div>
+          <div class="notice-box" id="opPolicyBanner"></div>
+          <div class="card">
+            <div class="client-name">Cobros, Capital y Deudas por Corte</div>
+            <p class="client-sub">Gestiona préstamos del <strong>día 16</strong> y de <strong>fin de mes</strong> por separado, modifica capital, interés o demora, y agrega tramos extra.</p>
+          </div>
+          <div id="remindersList"></div>
+        </div>
+      </div>
+
+      <!-- ==================== MODO REGISTRO (?registro=1) ==================== -->
+      <div id="registerMode" class="hidden">
+        <div class="card">
+          <div class="client-name" style="font-size:1.05rem;">Crear Cuenta y Solicitar Préstamo</div>
+          <p class="client-sub" style="margin-bottom:10px;">
+            Usa tu <strong>número de cédula</strong> y la <strong>clave que desees</strong>. Entrarás de una vez a tu menú y te enviaremos tus credenciales automáticamente.
+          </p>
+          <form id="clientRegisterForm">
+            <div class="section-title">1. Perfil Personal y Acceso</div>
+            <div class="form-group">
+              <label>Foto de perfil (opcional)</label>
+              <input type="file" accept="image/*" id="regFotoPerfil" />
+              <img id="prevPerfil" class="img-preview" style="width:92px;height:92px;border-radius:18px;" alt="Vista previa perfil" />
+            </div>
+            <div class="form-group"><label>Nombre completo *</label><input type="text" id="regNombre" required placeholder="Ej. María Fernanda Gómez" /></div>
+            <div class="actions">
+              <div class="form-group"><label>Cédula (tu usuario) *</label><input type="text" id="regCedula" required placeholder="V-12345678" /></div>
+              <div class="form-group"><label>Teléfono WhatsApp *</label><input type="tel" id="regTel1" required placeholder="04141234567" /></div>
+            </div>
+            <div class="actions">
+              <div class="form-group"><label>Clave deseada *</label><input type="password" id="regClave" required minlength="4" placeholder="Ej. 4589 o Maria2026" /></div>
+              <div class="form-group"><label>Confirmar clave *</label><input type="password" id="regClave2" required minlength="4" placeholder="Repite tu clave" /></div>
+            </div>
+
+            <div class="section-title">2. Datos de Pago Móvil y Préstamo</div>
+            <div class="actions">
+              <div class="form-group"><label>Monto solicitado ($) *</label><input type="number" step="0.01" min="1" id="regMonto" required placeholder="100.00" /></div>
+              <div class="form-group"><label>Banco Pago Móvil *</label><input type="text" id="regBanco" required placeholder="0102 - Venezuela" /></div>
+            </div>
+            <div class="actions">
+              <div class="form-group"><label>Teléfono Pago Móvil *</label><input type="tel" id="regPmTel" required placeholder="04141234567" /></div>
+              <div class="form-group"><label>Cédula Pago Móvil *</label><input type="text" id="regPmCedula" required placeholder="V-12345678" /></div>
+            </div>
+            <div class="form-group">
+              <label>Corte del préstamo inicial</label>
+              <select id="regCiclo">
+                <option value="16">Corte del 16 de cada mes</option>
+                <option value="fin">Corte de Fin de mes</option>
+              </select>
+            </div>
+            <div class="form-group"><label>Dirección / Referencia</label><textarea id="regNotas" rows="2"></textarea></div>
+            <button type="submit" id="btnSubmitRegister" class="btn btn-primary" style="width:100%;padding:12px;">Registrarme y Entrar a Mi Menú</button>
+          </form>
+        </div>
+
+        <div class="card">
+          <div class="client-name" style="margin-bottom:6px;">🔑 ¿Ya tienes cuenta o actualizaste la app?</div>
+          <button type="button" id="btnOpenClientLogin" class="btn btn-outline" style="width:100%;">Ingresar con Cédula y Clave</button>
+        </div>
+      </div>
+
+      <!-- ==================== LOGIN DE CLIENTE (?login=1) ==================== -->
+      <div id="clientLoginMode" class="hidden">
+        <div class="card">
+          <div class="client-name" style="font-size:1.05rem;margin-bottom:4px;">Acceso de Cliente</div>
+          <p class="client-sub" style="margin-bottom:10px;">Ingresa tu <strong>número de cédula</strong> y tu <strong>clave</strong>.</p>
+          <form id="clientLoginForm">
+            <div class="form-group"><label>Número de Cédula *</label><input type="text" id="loginCedula" required /></div>
+            <div class="form-group"><label>Clave *</label><input type="password" id="loginClave" required /></div>
+            <button type="submit" class="btn btn-primary" style="width:100%;margin-bottom:8px;">Entrar a Mi Menú</button>
+          </form>
+          <button type="button" id="btnClientBioLogin" class="btn btn-outline" style="width:100%;margin-bottom:8px;">👆 Entrar con Huella</button>
+          <button type="button" id="btnPasteRecoveryToken" class="btn btn-outline" style="width:100%;margin-bottom:8px;">📥 Restaurar con Enlace (#auth=...)</button>
+          <button type="button" id="btnGoToRegister" class="btn btn-outline" style="width:100%;">Crear cuenta nueva</button>
+        </div>
+      </div>
+
+      <!-- ==================== MENÚ / PLANTILLA DE CLIENTE (?portal=<id>) ==================== -->
+      <div id="clientPortalMode" class="hidden">
+        <div id="promoBannerPortal"></div>
+        <div id="clientPortalContent"></div>
+        <div class="card">
+          <div class="client-name" style="margin-bottom:6px;">💬 Chat con el Operador</div>
+          <div class="chat-box" id="chatMessagesBox"></div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="chatInput" placeholder="Escribe tu mensaje o reclamo..." />
+            <button type="button" id="btnSendChat" class="btn btn-primary">Enviar</button>
+          </div>
+          <a id="clientChatWaBtn" class="btn btn-wa" target="_blank" rel="noopener" style="width:100%;margin-top:8px;">Enviar mensaje por WhatsApp al Operador</a>
+        </div>
+      </div>
+    </main>
+
+    <!-- Navegación inferior Operador -->
+    <nav class="bottom-nav" id="opBottomNav">
+      <button type="button" class="nav-item is-active" data-tab="loans" aria-pressed="true">📋<span>Clientes</span></button>
+      <button type="button" class="nav-item" data-tab="settings" aria-pressed="false">⚙️<span>Ajustes</span></button>
+      <button type="button" class="nav-item" data-tab="inbox" aria-pressed="false">💬<span>Buzón</span></button>
+      <button type="button" class="nav-item" data-tab="reminders" aria-pressed="false">🔔<span>Cobros</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL: MODIFICAR PRÉSTAMO / DEMORA / MÚLTIPLES DEUDAS (16 y Fin de mes) -->
+  <div class="sheet-backdrop" id="editLoanModal" hidden>
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:1.05rem;">✏️ Modificar Préstamo y Demora</h2>
+        <button type="button" class="btn btn-outline" style="padding:5px 10px;" data-close-modal="editLoanModal">Cerrar</button>
+      </div>
+      <form id="editLoanForm">
+        <input type="hidden" id="editClientId" />
+        <input type="hidden" id="editDebtId" />
+        <div class="form-group">
+          <label>Tramo / Deuda a editar</label>
+          <select id="editDebtSelect"></select>
+        </div>
+        <div class="actions">
+          <div class="form-group"><label>Corte</label><select id="editDebtCorte"><option value="16">Día 16</option><option value="fin">Fin de mes</option></select></div>
+          <div class="form-group"><label>Vencimiento</label><input type="date" id="editDebtFecha" /></div>
+        </div>
+        <div class="actions">
+          <div class="form-group"><label>Capital ($)</label><input type="number" step="0.01" id="editDebtCapital" required /></div>
+          <div class="form-group"><label>Interés (%)</label><input type="number" step="0.1" id="editDebtInteresPct" /></div>
+        </div>
+        <div class="actions">
+          <div class="form-group"><label>Demora / Mora ($)</label><input type="number" step="0.01" id="editDebtMora" /></div>
+          <div class="form-group"><label>Abonado ($)</label><input type="number" step="0.01" id="editDebtAbonado" /></div>
+        </div>
+        <div class="form-group"><label>Concepto / Nota</label><input type="text" id="editDebtNota" /></div>
+        <div class="actions">
+          <button type="button" class="btn btn-outline" id="btnAddSecondDebt">+ Agregar otra deuda (16 / Fin)</button>
+          <button type="submit" class="btn btn-primary">Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SOLICITAR CRÉDITO O AUMENTO (Cliente) -->
+  <div class="sheet-backdrop" id="requestCreditModal" hidden>
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:1.05rem;">➕ Solicitar Crédito o Aumento</h2>
+        <button type="button" class="btn btn-outline" style="padding:5px 10px;" data-close-modal="requestCreditModal">Cerrar</button>
+      </div>
+      <form id="requestCreditForm">
+        <div class="form-group"><label>Monto solicitado ($)</label><input type="number" step="0.01" min="1" id="reqCreditMonto" required /></div>
+        <div class="form-group">
+          <label>Corte preferido</label>
+          <select id="reqCreditCorte">
+            <option value="16">Día 16 de cada mes</option>
+            <option value="fin">Fin de mes</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Motivo / Observación</label><textarea id="reqCreditNota" rows="2" placeholder="Ej. Aumento de préstamo o crédito adicional..."></textarea></div>
+        <button type="submit" class="btn btn-primary" style="width:100%;">Enviar Solicitud al Operador</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREDENCIALES AUTOMÁTICAS -->
+  <div class="sheet-backdrop" id="autoCredsModal" hidden>
+    <div class="sheet">
+      <h2 style="font-size:1.05rem;margin-bottom:6px;color:var(--primary);">✅ ¡Bienvenido! Tus credenciales están listas</h2>
+      <textarea id="autoCredsText" readonly rows="8" style="font-family:monospace;font-size:0.76rem;margin-bottom:10px;"></textarea>
+      <div class="actions" style="margin-bottom:8px;">
+        <button type="button" id="btnSendCredsToSelfWa" class="btn btn-wa">📲 Enviármelo por WhatsApp</button>
+        <button type="button" id="btnSendCredsToSelfTg" class="btn btn-tg">✈ Enviármelo por Telegram</button>
+      </div>
+      <div class="actions" style="margin-bottom:8px;">
+        <button type="button" id="btnCopyAutoCreds" class="btn btn-outline">📋 Copiar credenciales</button>
+        <button type="button" id="btnSendCredsToOperator" class="btn btn-outline">📤 Notificar al Operador</button>
+      </div>
+      <button type="button" id="btnEnterPortalNow" class="btn btn-primary" style="width:100%;">Ir a Mi Menú ahora</button>
+    </div>
+  </div>
+
+  <!-- MODAL: PERFIL COMPLETO -->
+  <div class="sheet-backdrop" id="profileModal" hidden>
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:1.05rem;">👤 Perfil del Cliente</h2>
+        <button type="button" class="btn btn-outline" style="padding:5px 10px;" data-close-modal="profileModal">Cerrar</button>
+      </div>
+      <div id="profileModalContent"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: FACTURA EDITABLE -->
+  <div class="sheet-backdrop" id="invoiceModal" hidden>
+    <div class="sheet">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h2 style="font-size:1.05rem;">🧾 Factura Editable</h2>
+        <button type="button" class="btn btn-outline" style="padding:5px 10px;" data-close-modal="invoiceModal">Cerrar</button>
+      </div>
+      <div class="actions" style="margin-bottom:8px;">
+        <div class="form-group"><label>N° Factura</label><input type="text" id="invNum" /></div>
+        <div class="form-group"><label>Fecha</label><input type="date" id="invFecha" /></div>
+      </div>
+      <div class="form-group"><label>Cliente</label><input type="text" id="invCliente" /></div>
+      <div class="actions" style="margin-bottom:8px;">
+        <div class="form-group"><label>Cédula</label><input type="text" id="invCedula" /></div>
+        <div class="form-group"><label>Teléfono</label><input type="tel" id="invTel" /></div>
+      </div>
+      <div class="actions" style="margin-bottom:8px;">
+        <div class="form-group"><label>Capital ($)</label><input type="number" step="0.01" id="invCapital" /></div>
+        <div class="form-group"><label>Interés ($)</label><input type="number" step="0.01" id="invInteres" /></div>
+      </div>
+      <div class="actions" style="margin-bottom:8px;">
+        <div class="form-group"><label>Mora / Recargo ($)</label><input type="number" step="0.01" id="invMora" /></div>
+        <div class="form-group"><label>Abonado ($)</label><input type="number" step="0.01" id="invAbonado" /></div>
+      </div>
+      <div class="form-group"><label>Concepto / Notas</label><input type="text" id="invNotas" /></div>
+      <div id="invoicePrintArea" class="invoice-paper"></div>
+      <div class="actions" style="margin-bottom:8px;">
+        <button type="button" id="btnInvJPG" class="btn btn-primary">⬇ Descargar JPG</button>
+        <button type="button" id="btnInvPDF" class="btn btn-outline">📄 Exportar PDF</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="btnInvWA" class="btn btn-wa">WhatsApp</button>
+        <button type="button" id="btnInvTG" class="btn btn-tg">Telegram</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVO PRÉSTAMO -->
+  <div class="sheet-backdrop" id="loanModal" hidden>
+    <div class="sheet">
+      <h2 style="font-size:1.05rem;margin-bottom:10px;">Nuevo Préstamo</h2>
+      <form id="loanForm">
+        <div class="form-group"><label>Nombre completo *</label><input type="text" id="loanCliente" required /></div>
+        <div class="actions">
+          <div class="form-group"><label>Cédula *</label><input type="text" id="loanCedula" required /></div>
+          <div class="form-group"><label>Teléfono *</label><input type="tel" id="loanTel" required /></div>
+        </div>
+        <div class="actions">
+          <div class="form-group"><label>Banco Pago Móvil</label><input type="text" id="loanBanco" placeholder="0102 - Venezuela" /></div>
+          <div class="form-group"><label>Corte inicial</label><select id="loanCorte"><option value="16">Día 16</option><option value="fin">Fin de mes</option></select></div>
+        </div>
+        <div class="form-group"><label>Capital ($) *</label><input type="number" step="0.01" min="1" id="loanCapital" required /></div>
+        <div class="actions">
+          <button type="button" class="btn btn-outline" data-close-modal="loanModal">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar Préstamo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const DB_KEY = 'prestacontrol_pro_db_v22';
+    const CFG_KEY = 'prestacontrol_pro_cfg_v22';
+    const INBOX_KEY = 'prestacontrol_inbox_v22';
+    const IDB_NAME = 'prestacontrol_safe_idb';
+    const IDB_STORE = 'snapshots';
+
+    const DEFAULT_CFG = {
+      interesPct: 25,
+      moraDiaria: 5,
+      ownerTel: '04249103887',
+      ownerBanco: '0191',
+      ownerCedula: '20770795',
+      pin: '1234',
+      bioEnabled: false,
+      idleMinutes: 5,
+      themeMode: 'dark',
+      syncUrl: '',
+      syncKey: '',
+      avisoCobro: 'Los cobros se realizan antes o el día 16 de cada mes, o al final del mes.',
+      promo: {
+        active: true,
+        intervalMs: 4200,
+        slides: [
+          {
+            id: 'P_1',
+            tag: 'PROMO',
+            title: '¡Solicita tu crédito o aumento al instante!',
+            desc: '¿Necesitas un tramo extra para el 16 o fin de mes? Pídelo desde tu menú.',
+            url: '',
+            img: ''
+          },
+          {
+            id: 'P_2',
+            tag: 'PAGO MÓVIL',
+            title: 'Reporta tu abono y descarga tu factura',
+            desc: 'Exporta en JPG o PDF y envía por WhatsApp o Telegram en segundos.',
+            url: '',
+            img: ''
+          }
+        ]
+      },
+      deploy: {
+        provider: 'webhook',
+        endpoint: '',
+        branch: 'main',
+        token: '',
+        includeBackup: 'full',
+        lastDeployAt: ''
+      }
+    };
+
+    function safeLoadJSON(key, fallback) {
+      try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+      catch { return fallback; }
+    }
+
+    let loans = safeLoadJSON(DB_KEY, []);
+    let cfg = Object.assign({}, DEFAULT_CFG, safeLoadJSON(CFG_KEY, {}));
+    cfg.promo = Object.assign({}, DEFAULT_CFG.promo, (cfg.promo || {}));
+    if (!Array.isArray(cfg.promo.slides) || !cfg.promo.slides.length) {
+      cfg.promo.slides = DEFAULT_CFG.promo.slides.slice();
+    }
+    cfg.deploy = Object.assign({}, DEFAULT_CFG.deploy, (cfg.deploy || {}));
+    let inboxMsgs = safeLoadJSON(INBOX_KEY, []);
+    let currentFilter = 'todos';
+    let currentPortalId = null;
+    let lastRegisteredUser = null;
+    let pinUnlocked = sessionStorage.getItem('pc_pin_ok') === '1';
+    let idleTimer = null;
+    let deferredInstallPrompt = null;
+    const bc = ('BroadcastChannel' in window) ? new BroadcastChannel('prestacontrol_live_v26') : null;
+
+    /* === Normalizar deudas múltiples (16 y Fin de mes) === */
+    function ensureDebts(p) {
+      if (Array.isArray(p.debts) && p.debts.length) return p.debts;
+      p.debts = [{
+        id: 'D_' + (p.id || Date.now()),
+        corte: p.corte || '16',
+        capital: Number(p.capital || 0),
+        interesPct: Number(cfg.interesPct || 25),
+        mora: Number(p.mora || 0),
+        abonado: Number(p.abonado || 0),
+        fechaVencimiento: p.fechaVencimiento || todayISO(),
+        pagado: !!p.pagado,
+        nota: p.notas || 'Préstamo principal'
+      }];
+      return p.debts;
+    }
+
+    function calcDebt(d) {
+      const capital = Number(d.capital || 0);
+      const pct = (d.interesPct !== undefined && d.interesPct !== null) ? Number(d.interesPct) : Number(cfg.interesPct || 0);
+      const interes = capital * (pct / 100);
+      const mora = Number(d.mora || 0);
+      const abonado = Number(d.abonado || 0);
+      const saldo = d.pagado ? 0 : Math.max(0, capital + interes + mora - abonado);
+      return { capital, pct, interes, mora, abonado, saldo };
+    }
+
+    function calcClient(p) {
+      const debts = ensureDebts(p);
+      let capital = 0, interes = 0, mora = 0, abonado = 0, saldo = 0, allPaid = true, anyOverdue = false;
+      debts.forEach(d => {
+        const c = calcDebt(d);
+        capital += c.capital; interes += c.interes; mora += c.mora; abonado += c.abonado; saldo += c.saldo;
+        if (!d.pagado) allPaid = false;
+        if (!d.pagado && d.fechaVencimiento && d.fechaVencimiento < todayISO()) anyOverdue = true;
+      });
+      let estado = 'aldia';
+      if (p.porAprobar) estado = 'poraprobar';
+      else if (allPaid && !p.pagado) { estado = 'pagados'; }
+      else if (p.pagado) estado = 'pagados';
+      else if (anyOverdue) estado = 'vencidos';
+      return { capital, interes, mora, abonado, saldo, pagado: estado === 'pagados', estado, debts };
+    }
+
+    /* === Publicidad editable === */
+    let promoCarouselTimer = null;
+    function renderPromoHtml(carouselKey) {
+      const pr = cfg.promo || DEFAULT_CFG.promo;
+      const slides = Array.isArray(pr.slides) ? pr.slides : [];
+      if (!pr.active || !slides.length) return '';
+      const cid = 'promoTrack_' + (carouselKey || 'main');
+      const did = 'promoDots_' + (carouselKey || 'main');
+      const cards = slides.map(s => {
+        const cta = s.url ? `<a href="${s.url}" target="_blank" rel="noopener" class="btn btn-primary btn-sm" style="margin-top:6px;display:inline-flex;">Ver oferta</a>` : '';
+        return `<div class="promo-banner">
+          <div>
+            <span class="promo-tag">${s.tag || 'PROMO'}</span>
+            <div class="promo-title">${s.title || ''}</div>
+            <div class="promo-sub">${s.desc || ''}</div>
+            ${cta}
+          </div>
+          ${s.img ? `<img src="${s.img}" class="promo-img" alt="Publicidad" />` : ''}
+        </div>`;
+      }).join('');
+      const dots = slides.length > 1
+        ? `<div class="promo-dots" id="${did}">${slides.map((_, i) => `<button type="button" class="promo-dot ${i === 0 ? 'is-active' : ''}" data-promo-target="${cid}" data-promo-idx="${i}" aria-label="Anuncio ${i + 1}"></button>`).join('')}</div>`
+        : '';
+      return `<div class="promo-carousel"><div class="promo-track" id="${cid}">${cards}</div>${dots}</div>`;
+    }
+    function startPromoAutoScroll() {
+      if (promoCarouselTimer) clearInterval(promoCarouselTimer);
+      const interval = Number((cfg.promo && cfg.promo.intervalMs) || 4200);
+      promoCarouselTimer = setInterval(() => {
+        document.querySelectorAll('.promo-track').forEach(track => {
+          const count = track.children.length;
+          if (count <= 1) return;
+          const w = track.clientWidth || 1;
+          const cur = Math.round(track.scrollLeft / w);
+          const next = (cur + 1) % count;
+          track.scrollTo({ left: next * w, behavior: 'smooth' });
+          const dotsWrap = track.parentElement && track.parentElement.querySelector('.promo-dots');
+          if (dotsWrap) {
+            dotsWrap.querySelectorAll('.promo-dot').forEach((d, i) => d.classList.toggle('is-active', i === next));
+          }
+        });
+      }, interval);
+    }
+    function renderPromoManager() {
+      const wrap = document.getElementById('promoManagerList');
+      if (!wrap) return;
+      const slides = (cfg.promo && cfg.promo.slides) || [];
+      wrap.innerHTML = slides.map((s, i) => `
+        <div class="promo-item-card">
+          <div>
+            <span class="promo-tag">${s.tag || 'PROMO'}</span>
+            <div class="client-name" style="font-size:0.84rem;">${s.title || 'Sin título'}</div>
+            <div class="client-sub">${s.desc || ''}</div>
+          </div>
+          <button type="button" class="btn btn-danger btn-sm" style="flex:0 0 auto;" data-del-promo="${i}">Quitar</button>
+        </div>
+      `).join('');
+    }
+
+    /* === Notificaciones & Biometría === */
+    function updateNotifStatus() {
+      const el = document.getElementById('notifStatusText');
+      if (!el) return;
+      if (!('Notification' in window)) el.textContent = 'Este navegador no soporta notificaciones nativas.';
+      else if (Notification.permission === 'granted') el.textContent = '✅ Notificaciones activas en este dispositivo.';
+      else if (Notification.permission === 'denied') el.textContent = '⚠️ Notificaciones bloqueadas en el navegador.';
+      else el.textContent = 'Activa las notificaciones para recibir alertas de cobros, registros y mensajes.';
+    }
+    async function requestNotifPermission() {
+      if (!('Notification' in window)) return alert('Tu navegador no soporta notificaciones.');
+      const res = await Notification.requestPermission();
+      updateNotifStatus();
+      if (res === 'granted') sendLocalNotification('PrestaControl Pro', '¡Notificaciones activadas!');
+    }
+    function sendLocalNotification(title, body) {
+      if (!('Notification' in window) || Notification.permission !== 'granted') return;
+      try {
+        if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+          navigator.serviceWorker.ready.then(reg => reg.showNotification(title, { body, icon: './icon-192.png' })).catch(() => new Notification(title, { body }));
+        } else new Notification(title, { body });
+      } catch {}
+    }
+    async function setupBiometric() {
+      if (!window.PublicKeyCredential) return alert('Tu dispositivo no soporta WebAuthn.');
+      try {
+        const cred = await navigator.credentials.create({
+          publicKey: {
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            rp: { name: 'PrestaControl Pro' },
+            user: { id: crypto.getRandomValues(new Uint8Array(16)), name: 'prestacontrol-user', displayName: 'Usuario PrestaControl' },
+            pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+            authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+            timeout: 60000
+          }
+        });
+        if (cred && cred.rawId) {
+          localStorage.setItem('pc_bio_cred_id', btoa(String.fromCharCode(...new Uint8Array(cred.rawId))));
+          cfg.bioEnabled = true; saveCfg();
+          alert('✅ Huella activada en este dispositivo.');
+        }
+      } catch (err) { alert('No se pudo activar la huella: ' + (err.message || 'cancelado')); }
+    }
+    async function verifyBiometric() {
+      const savedId = localStorage.getItem('pc_bio_cred_id');
+      if (!savedId || !window.PublicKeyCredential) return false;
+      try {
+        const assertion = await navigator.credentials.get({
+          publicKey: {
+            challenge: crypto.getRandomValues(new Uint8Array(32)),
+            allowCredentials: [{ id: Uint8Array.from(atob(savedId), c => c.charCodeAt(0)), type: 'public-key' }],
+            userVerification: 'required', timeout: 60000
+          }
+        });
+        return !!assertion;
+      } catch { return false; }
+    }
+
+    /* === Persistencia doble === */
+    function openSafeIDB() {
+      return new Promise((resolve, reject) => {
+        if (!('indexedDB' in window)) return reject(new Error('Sin IndexedDB'));
+        const req = indexedDB.open(IDB_NAME, 1);
+        req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(IDB_STORE)) req.result.createObjectStore(IDB_STORE); };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+    async function mirrorToIDB() {
+      try { const db = await openSafeIDB(); db.transaction(IDB_STORE, 'readwrite').objectStore(IDB_STORE).put({ loans, cfg, inboxMsgs, savedAt: Date.now() }, 'latest'); } catch {}
+    }
+    async function restoreFromIDB(silent = false) {
+      try {
+        const db = await openSafeIDB();
+        const req = db.transaction(IDB_STORE, 'readonly').objectStore(IDB_STORE).get('latest');
+        req.onsuccess = () => {
+          const snap = req.result;
+          if (!snap) { if (!silent) alert('No hay instantánea en IndexedDB.'); return; }
+          if (silent && loans.length > 0) return;
+          if (Array.isArray(snap.loans)) loans = snap.loans;
+          if (snap.cfg) cfg = Object.assign({}, DEFAULT_CFG, snap.cfg);
+          if (Array.isArray(snap.inboxMsgs)) inboxMsgs = snap.inboxMsgs;
+          localStorage.setItem(DB_KEY, JSON.stringify(loans));
+          localStorage.setItem(CFG_KEY, JSON.stringify(cfg));
+          localStorage.setItem(INBOX_KEY, JSON.stringify(inboxMsgs));
+          renderOperator();
+          if (currentPortalId) renderPortal(currentPortalId);
+          if (!silent) alert('Recuperado desde IndexedDB.');
+        };
+      } catch { if (!silent) alert('Error IndexedDB.'); }
+    }
+    function saveDB() {
+      try { localStorage.setItem(DB_KEY, JSON.stringify(loans)); }
+      catch { localStorage.setItem(DB_KEY, JSON.stringify(loans.map(x => Object.assign({}, x, { fotoPerfil: '' })))); }
+      mirrorToIDB();
+      if (bc) bc.postMessage({ type: 'db_update' });
+    }
+    function saveCfg() {
+      try { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+      catch {
+        const slimCfg = Object.assign({}, cfg, { promo: Object.assign({}, cfg.promo, { img: '' }) });
+        localStorage.setItem(CFG_KEY, JSON.stringify(slimCfg));
+      }
+      mirrorToIDB();
+    }
+    function saveInbox() { localStorage.setItem(INBOX_KEY, JSON.stringify(inboxMsgs)); mirrorToIDB(); if (bc) bc.postMessage({ type: 'inbox_update' }); }
+
+    if (bc) {
+      bc.onmessage = ev => {
+        if (ev.data && (ev.data.type === 'db_update' || ev.data.type === 'inbox_update')) {
+          loans = safeLoadJSON(DB_KEY, []); inboxMsgs = safeLoadJSON(INBOX_KEY, []);
+          if (!document.getElementById('operatorMode').classList.contains('hidden')) renderOperator();
+          if (currentPortalId && !document.getElementById('clientPortalMode').classList.contains('hidden')) renderPortal(currentPortalId);
+        }
+      };
+    }
+
+    function todayISO() { return new Date().toISOString().split('T')[0]; }
+    function nowTime() { return new Date().toLocaleTimeString('es-VE', { hour: '2-digit', minute: '2-digit' }); }
+    function fmt(n) { return '$' + Number(n || 0).toFixed(2); }
+    function baseUrl() { return window.location.origin + window.location.pathname; }
+    function normId(v) { return String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+    function waLink(tel, msg) {
+      let clean = String(tel || '').replace(/\D/g, '');
+      if (clean.startsWith('0')) clean = '58' + clean.slice(1);
+      const base = clean ? `https://wa.me/${clean}` : 'https://api.whatsapp.com/send';
+      return `${base}?text=${encodeURIComponent(msg)}`;
+    }
+    function tgLink(msg) { return `https://t.me/share/url?text=${encodeURIComponent(msg)}`; }
+    async function copyText(txt, label) {
+      if (!txt) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(txt);
+          alert(label + ' copiado.');
+          return;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = txt;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        if (ok) { alert(label + ' copiado.'); return; }
+      } catch {}
+      prompt('Copia manualmente:', txt);
+    }
+    async function withBusyButton(btn, fn) { if (!btn || btn.disabled) return; btn.disabled = true; try { await fn(); } finally { btn.disabled = false; } }
+    function readImageAsDataURL(file, maxW = 320) {
+      return new Promise(resolve => {
+        if (!file) return resolve('');
+        const reader = new FileReader();
+        reader.onload = e => {
+          const img = new Image();
+          img.onload = () => {
+            const scale = Math.min(1, maxW / img.width);
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.max(1, img.width * scale); canvas.height = Math.max(1, img.height * scale);
+            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.65));
+          };
+          img.onerror = () => resolve(''); img.src = e.target.result;
+        };
+        reader.onerror = () => resolve(''); reader.readAsDataURL(file);
+      });
+    }
+
+    function resolveTheme(mode) {
+      if (mode === 'auto') return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      return mode === 'light' ? 'light' : 'dark';
+    }
+    function applyTheme(mode) {
+      const target = mode || cfg.themeMode || 'dark';
+      const resolved = resolveTheme(target);
+      document.documentElement.setAttribute('data-theme', resolved);
+      const btn = document.getElementById('btnThemeToggle');
+      if (btn) { btn.textContent = resolved === 'dark' ? '☀️' : '🌙'; btn.setAttribute('aria-pressed', String(resolved === 'dark')); }
+      document.querySelectorAll('.theme-choice').forEach(b => {
+        const active = b.dataset.themeChoice === target;
+        b.classList.toggle('is-active', active); b.setAttribute('aria-pressed', String(active));
+      });
+    }
+    function setThemeMode(mode) { cfg.themeMode = mode; saveCfg(); applyTheme(mode); }
+    function openModal(id) { const el = document.getElementById(id); if (el) el.hidden = false; }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.hidden = true; }
+
+    function upsertLoan(item) {
+      if (!item || !item.id) return false;
+      ensureDebts(item);
+      const idx = loans.findIndex(x => String(x.id) === String(item.id));
+      if (idx >= 0) {
+        if (Number(item.updatedAt || 0) >= Number(loans[idx].updatedAt || 0)) { loans[idx] = Object.assign({}, loans[idx], item); return true; }
+        return false;
+      }
+      loans.unshift(item); return true;
+    }
+
+    function buildAuthTokenUrl(user) {
+      const lightUser = Object.assign({}, user, { fotoPerfil: '' });
+      const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(lightUser))));
+      return `${baseUrl()}?portal=${encodeURIComponent(user.id)}#auth=${encodeURIComponent(b64)}`;
+    }
+    function buildAutoCredsText(user) {
+      return [
+        '🔐 TUS CREDENCIALES — PrestaControl Pro',
+        `Nombre: ${user.cliente}`,
+        `Usuario (Cédula): ${user.cedula}`,
+        `Clave personal: ${user.clave || '(configurada)'}`,
+        `Enlace directo: ${buildAuthTokenUrl(user)}`
+      ].join('\n');
+    }
+
+    /* === Modal Modificar Préstamo / Demora / Múltiples Deudas === */
+    function openEditLoanModal(clientId, debtId) {
+      const p = loans.find(x => String(x.id) === String(clientId));
+      if (!p) return;
+      const debts = ensureDebts(p);
+      const sel = document.getElementById('editDebtSelect');
+      sel.innerHTML = debts.map((d, i) => `<option value="${d.id}">Tramo ${i + 1} (${d.corte === 'fin' ? 'Fin de mes' : 'Día 16'}) — ${fmt(calcDebt(d).saldo)}</option>`).join('');
+      const target = debts.find(d => String(d.id) === String(debtId)) || debts[0];
+      sel.value = target.id;
+      loadDebtIntoForm(p.id, target);
+      openModal('editLoanModal');
+    }
+    function loadDebtIntoForm(clientId, d) {
+      document.getElementById('editClientId').value = clientId;
+      document.getElementById('editDebtId').value = d.id;
+      document.getElementById('editDebtCorte').value = d.corte || '16';
+      document.getElementById('editDebtFecha').value = d.fechaVencimiento || todayISO();
+      document.getElementById('editDebtCapital').value = Number(d.capital || 0);
+      document.getElementById('editDebtInteresPct').value = (d.interesPct !== undefined ? d.interesPct : cfg.interesPct);
+      document.getElementById('editDebtMora').value = Number(d.mora || 0);
+      document.getElementById('editDebtAbonado').value = Number(d.abonado || 0);
+      document.getElementById('editDebtNota').value = d.nota || '';
+    }
+
+    function openProfileModal(id) {
+      const p = loans.find(x => String(x.id) === String(id));
+      if (!p) return;
+      const c = calcClient(p);
+      const portalUrl = buildAuthTokenUrl(p);
+      document.getElementById('profileModalContent').innerHTML = `
+        <div style="text-align:center;margin-bottom:12px;">
+          ${p.fotoPerfil ? `<img src="${p.fotoPerfil}" class="avatar-lg" alt="Perfil" />` : `<div class="avatar-lg">${(p.cliente || 'U').charAt(0).toUpperCase()}</div>`}
+          <div class="client-name" style="font-size:1.1rem;">${p.cliente}</div>
+          <div class="client-sub">${p.cedula || ''} • ${p.telefono || ''}</div>
+        </div>
+        <div class="card" style="padding:10px;margin-bottom:10px;">
+          <div class="inv-row"><span>Capital total</span><strong>${fmt(c.capital)}</strong></div>
+          <div class="inv-row"><span>Interés total</span><strong>${fmt(c.interes)}</strong></div>
+          <div class="inv-row"><span>Demora total</span><strong>${fmt(c.mora)}</strong></div>
+          <div class="inv-row"><span>Saldo pendiente</span><strong>${fmt(c.saldo)}</strong></div>
+        </div>
+        <div class="actions" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-primary" onclick="closeModal('profileModal'); openEditLoanModal('${p.id}');">✏️ Modificar Deudas</button>
+          <button type="button" class="btn btn-outline" onclick="copyText('${portalUrl}', 'Enlace de acceso')">🔗 Copiar Portal</button>
+        </div>
+        <div class="actions" style="margin-bottom:8px;">
+          <a class="btn btn-wa" href="${waLink(p.telefono, 'Hola ' + p.cliente + ', tu enlace de acceso a PrestaControl Pro es: ' + portalUrl)}" target="_blank" rel="noopener">WhatsApp Cliente</a>
+          <a class="btn btn-tg" href="${tgLink('Hola ' + p.cliente + ', tu enlace de acceso a PrestaControl Pro es: ' + portalUrl)}" target="_blank" rel="noopener">Telegram Cliente</a>
+        </div>
+      `;
+      openModal('profileModal');
+    }
+
+    /* === Factura Editable === */
+    function getInvoiceData() {
+      const capital = Number(document.getElementById('invCapital').value || 0);
+      const interes = Number(document.getElementById('invInteres').value || 0);
+      const mora = Number(document.getElementById('invMora').value || 0);
+      const abonado = Number(document.getElementById('invAbonado').value || 0);
+      return {
+        num: document.getElementById('invNum').value.trim() || 'FAC-001',
+        fecha: document.getElementById('invFecha').value || todayISO(),
+        cliente: document.getElementById('invCliente').value.trim() || 'Cliente',
+        cedula: document.getElementById('invCedula').value.trim() || '-',
+        tel: document.getElementById('invTel').value.trim() || '',
+        notas: document.getElementById('invNotas').value.trim() || '',
+        capital, interes, mora, abonado, total: Math.max(0, capital + interes + mora - abonado)
+      };
+    }
+    function renderInvoicePreview() {
+      const d = getInvoiceData();
+      document.getElementById('invoicePrintArea').innerHTML = `
+        <div class="inv-head"><div><strong style="color:#0d9488;">PrestaControl Pro</strong><br/><small>Factura</small></div><div style="text-align:right;font-size:0.75rem;"><strong>${d.num}</strong><br/>${d.fecha}</div></div>
+        <div class="inv-row"><span>Cliente</span><strong>${d.cliente}</strong></div>
+        <div class="inv-row"><span>Capital</span><strong>${fmt(d.capital)}</strong></div>
+        <div class="inv-row"><span>Interés</span><strong>${fmt(d.interes)}</strong></div>
+        <div class="inv-row"><span>Demora</span><strong>${fmt(d.mora)}</strong></div>
+        <div class="inv-row"><span>Abonado</span><strong>-${fmt(d.abonado)}</strong></div>
+        <div class="inv-total"><span>TOTAL</span><span>${fmt(d.total)}</span></div>`;
+    }
+    function openInvoiceModal(id) {
+      const p = loans.find(x => String(x.id) === String(id));
+      if (!p) return;
+      const c = calcClient(p);
+      document.getElementById('invNum').value = 'FAC-' + String(p.id).slice(-5);
+      document.getElementById('invFecha').value = todayISO();
+      document.getElementById('invCliente').value = p.cliente || '';
+      document.getElementById('invCedula').value = p.cedula || '';
+      document.getElementById('invTel').value = p.telefono || '';
+      document.getElementById('invCapital').value = c.capital.toFixed(2);
+      document.getElementById('invInteres').value = c.interes.toFixed(2);
+      document.getElementById('invMora').value = c.mora.toFixed(2);
+      document.getElementById('invAbonado').value = c.abonado.toFixed(2);
+      document.getElementById('invNotas').value = p.notas || 'Préstamo';
+      renderInvoicePreview(); openModal('invoiceModal');
+    }
+    function downloadInvoiceJPG() {
+      const d = getInvoiceData();
+      const canvas = document.createElement('canvas'); canvas.width = 720; canvas.height = 680;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, 720, 680);
+      ctx.fillStyle = '#0d9488'; ctx.fillRect(0, 0, 720, 110);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 32px sans-serif'; ctx.fillText('PrestaControl Pro — ' + d.num, 36, 66);
+      ctx.fillStyle = '#0f172a'; ctx.font = '24px sans-serif';
+      [['Cliente', d.cliente], ['Capital', fmt(d.capital)], ['Interés', fmt(d.interes)], ['Demora', fmt(d.mora)], ['Abonado', '-' + fmt(d.abonado)], ['TOTAL', fmt(d.total)]]
+        .forEach(([k, v], i) => ctx.fillText(`${k}: ${v}`, 36, 175 + i * 68));
+      const a = document.createElement('a'); a.download = `factura_${d.num}.jpg`; a.href = canvas.toDataURL('image/jpeg', 0.92); a.click();
+    }
+
+    function approveLoan(id) {
+      const p = loans.find(x => String(x.id) === String(id));
+      if (!p) return;
+      p.porAprobar = false; p.pagado = false; p.updatedAt = Date.now();
+      saveDB(); renderOperator();
+      sendLocalNotification('Préstamo aprobado', `${p.cliente} ya tiene acceso activo.`);
+    }
+
+    /* === Motor de sonido para notificaciones (Web Audio API, sin archivos externos) === */
+    let audioCtx = null;
+    function getAudioCtx() {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playNotifSound(kind = 'chime') {
+      if (cfg && cfg.soundEnabled === false) return;
+      try {
+        const ctx = getAudioCtx();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const playTone = (freq, start, dur, vol = 0.14, type = 'sine') => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, start);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(vol, start + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(start);
+          osc.stop(start + dur + 0.02);
+        };
+        if (kind === 'alert') {
+          playTone(880, now, 0.14, 0.16, 'triangle');
+          playTone(660, now + 0.16, 0.22, 0.16, 'triangle');
+        } else {
+          // Chime suave ascendente
+          playTone(587.33, now, 0.16, 0.13, 'sine');
+          playTone(880.00, now + 0.12, 0.28, 0.15, 'sine');
+        }
+        if (navigator.vibrate) navigator.vibrate([120, 60, 120]);
+      } catch {}
+    }
+    // Desbloquear audio en el primer toque del usuario (requerido por iOS/Android)
+    document.addEventListener('pointerdown', () => { getAudioCtx(); }, { once: true, passive: true });
+
+
+    /* === Nombre personalizable de la App + Manifest dinámico === */
+    function applyAppBranding() {
+      const name = (cfg && cfg.appName && String(cfg.appName).trim()) ? String(cfg.appName).trim() : 'PrestaControl Pro';
+      document.title = name;
+      const ht = document.getElementById('headerTitle');
+      if (ht) ht.textContent = name;
+      const at = document.getElementById('appleAppTitle');
+      if (at) at.setAttribute('content', name);
+      const inp = document.getElementById('appNameInput');
+      if (inp && document.activeElement !== inp) inp.value = name;
+      try {
+        const dynManifest = {
+          name: name,
+          short_name: name.slice(0, 14),
+          start_url: './?source=pwa',
+          scope: './',
+          display: 'standalone',
+          display_override: ['standalone', 'minimal-ui'],
+          orientation: 'portrait',
+          background_color: '#0f172a',
+          theme_color: '#0f172a',
+          icons: [
+            { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
+            { src: 'icon-512.png', sizes: '512x512', type: 'image/png' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(dynManifest)], { type: 'application/manifest+json' });
+        const url = URL.createObjectURL(blob);
+        let link = document.querySelector('link[rel="manifest"]');
+        if (link) link.setAttribute('href', url);
+      } catch {}
+    }
+
+    /* === Render Operador === */
+    function renderOperator() {
+      applyAppBranding();
+      document.getElementById('opPolicyBanner').innerHTML = `<strong>📅 Regla de cobro:</strong> ${cfg.avisoCobro}`;
+      document.getElementById('promoBannerReminders').innerHTML = renderPromoHtml('rem'); renderPromoManager(); startPromoAutoScroll();
+      const regUrl = `${baseUrl()}?registro=1`;
+      const loginUrl = `${baseUrl()}?login=1`;
+      document.getElementById('inviteLinkInput').value = regUrl;
+      document.getElementById('inviteWaBtn').href = `https://wa.me/?text=${encodeURIComponent('Regístrate aquí con tu cédula y clave: ' + regUrl)}`;
+      document.getElementById('inviteTgBtn').href = tgLink('Regístrate aquí con tu cédula y clave: ' + regUrl);
+      document.getElementById('loginLinkInput').value = loginUrl;
+      document.getElementById('loginWaBtn').href = `https://wa.me/?text=${encodeURIComponent('Ingresa a tu cuenta aquí: ' + loginUrl)}`;
+      document.getElementById('loginTgBtn').href = tgLink('Ingresa a tu cuenta aquí: ' + loginUrl);
+
+      let cap = 0, pend = 0, countAprobar = 0, countPag = 0;
+      loans.forEach(p => {
+        const c = calcClient(p);
+        if (p.porAprobar) countAprobar++;
+        else if (c.estado === 'pagados') countPag++;
+        else { cap += c.capital; pend += c.saldo; }
+      });
+      document.getElementById('kpiGrid').innerHTML = `
+        <div class="kpi"><span>Capital activo</span><strong>${fmt(cap)}</strong></div>
+        <div class="kpi info"><span>Saldo pendiente</span><strong>${fmt(pend)}</strong></div>
+        <div class="kpi danger"><span>Por aprobar</span><strong>${countAprobar}</strong></div>
+        <div class="kpi success"><span>Pagados</span><strong>${countPag}</strong></div>
+      `;
+
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const filtered = loans.filter(p => {
+        const c = calcClient(p);
+        if (currentFilter !== 'todos' && c.estado !== currentFilter) return false;
+        if (q && !(String(p.cliente || '').toLowerCase().includes(q) || String(p.cedula || '').toLowerCase().includes(q) || String(p.telefono || '').includes(q))) return false;
+        return true;
+      });
+
+      document.getElementById('loansList').innerHTML = filtered.length ? filtered.map(p => {
+        const c = calcClient(p);
+        const badge = p.porAprobar ? '<span class="badge badge-pend">Por aprobar</span>'
+          : (c.estado === 'pagados' ? '<span class="badge badge-ok">Pagado</span>' : (c.estado === 'vencidos' ? '<span class="badge badge-danger">Vencido</span>' : '<span class="badge badge-ok">Al día</span>'));
+        const debtsHtml = c.debts.map((d, i) => {
+          const dc = calcDebt(d);
+          return `<div class="debt-row">
+            <div><strong>Tramo ${i + 1} (${d.corte === 'fin' ? 'Fin de mes' : 'Día 16'})</strong><br/><span class="client-sub">Cap ${fmt(dc.capital)} • Demora ${fmt(dc.mora)} • Saldo ${fmt(dc.saldo)}</span></div>
+            <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;" onclick="openEditLoanModal('${p.id}','${d.id}')">✏️ Editar</button>
+          </div>`;
+        }).join('');
+        return `
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+              <div style="display:flex;gap:10px;align-items:center;">
+                ${p.fotoPerfil ? `<img src="${p.fotoPerfil}" class="avatar-sm" alt="Foto" />` : `<div class="avatar-sm">${(p.cliente || 'U').charAt(0).toUpperCase()}</div>`}
+                <div>
+                  <div class="client-name">${p.cliente}</div>
+                  <div class="client-sub">${p.cedula || 'S/C'} • ${p.telefono || ''}</div>
+                  <div class="client-sub">PM: ${p.pmBanco || '-'} • ${c.debts.length} deuda(s)</div>
+                </div>
+              </div>
+              ${badge}
+            </div>
+            <div class="debt-pill">${debtsHtml}</div>
+            <div class="metrics">
+              <div><span>Capital</span><strong>${fmt(c.capital)}</strong></div>
+              <div><span>Demora</span><strong>${fmt(c.mora)}</strong></div>
+              <div><span>Total</span><strong>${fmt(c.saldo)}</strong></div>
+            </div>
+            <div class="actions-row">
+              <button type="button" class="btn btn-outline btn-sm" data-profile-id="${p.id}">👤 Perfil</button>
+              <button type="button" class="btn btn-outline btn-sm" data-invoice-id="${p.id}">🧾 Factura</button>
+              ${p.porAprobar ? `<button type="button" class="btn btn-primary btn-sm" data-approve-id="${p.id}">Aprobar</button>` : `<button type="button" class="btn btn-outline btn-sm" onclick="openEditLoanModal('${p.id}')">✏️ Modificar</button>`}
+            </div>
+            <div class="actions-row">
+              <a class="btn btn-wa btn-sm" href="${waLink(p.telefono, 'Hola ' + p.cliente + ', tu saldo total es ' + fmt(c.saldo))}" target="_blank" rel="noopener">WhatsApp</a>
+              <a class="btn btn-tg btn-sm" href="${tgLink('Hola ' + p.cliente + ', tu saldo total es ' + fmt(c.saldo))}" target="_blank" rel="noopener">Telegram</a>
+              <button type="button" class="btn btn-danger btn-sm" data-del-id="${p.id}">Eliminar</button>
+            </div>
+          </div>`;
+      }).join('') : '<div class="empty">No hay registros en esta vista.</div>';
+
+      // Buzón
+      document.getElementById('inboxList').innerHTML = inboxMsgs.length ? inboxMsgs.map((m, i) => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;"><strong>${m.sender || 'Cliente'}</strong><small class="client-sub">${m.time || ''}</small></div>
+          <p class="client-sub" style="margin:6px 0;color:var(--text);">${m.text || ''}</p>
+          ${m.reply ? `<div class="notice-box" style="margin:6px 0;"><strong>Tu respuesta:</strong> ${m.reply}</div>` : ''}
+          <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;">
+            <input type="text" id="replyInp_${i}" placeholder="Responder al cliente..." value="${m.reply || ''}" style="flex:1;min-width:160px;" />
+            <button type="button" class="btn btn-primary" data-reply-idx="${i}">Responder</button>
+            <button type="button" class="btn btn-danger" data-inbox-del="${i}">Eliminar</button>
+          </div>
+        </div>`).join('') : '<div class="empty">Sin mensajes en el buzón.</div>';
+
+      // Pestaña Cobros: desglose por corte (Día 16 vs Fin de mes) + edición directa de capital/demora
+      const rem = loans.filter(p => !p.porAprobar && calcClient(p).estado !== 'pagados');
+      document.getElementById('remindersList').innerHTML = rem.length ? rem.map(p => {
+        const c = calcClient(p);
+        const rows = c.debts.map((d, idx) => {
+          const dc = calcDebt(d);
+          return `<div class="debt-row">
+            <div>
+              <strong>${d.corte === 'fin' ? 'Fin de mes' : 'Día 16'}</strong> • Cap ${fmt(dc.capital)} • Demora ${fmt(dc.mora)} • <strong>${fmt(dc.saldo)}</strong>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" style="flex:0 0 auto;" onclick="openEditLoanModal('${p.id}','${d.id}')">✏️ Ajustar</button>
+          </div>`;
+        }).join('');
+        return `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div><strong>${p.cliente}</strong><div class="client-sub">${p.telefono || ''} • Total: ${fmt(c.saldo)}</div></div>
+            <button type="button" class="btn btn-outline btn-sm" style="flex:0 0 auto;" onclick="openEditLoanModal('${p.id}')">+ Tramo</button>
+          </div>
+          <div class="debt-pill">${rows}</div>
+        </div>`;
+      }).join('') : '<div class="empty">No hay cobros pendientes.</div>';
+    }
+
+    /* === Render Menú Cliente === */
+    function renderPortal(id) {
+      applyAppBranding();
+      currentPortalId = id;
+      document.getElementById('promoBannerPortal').innerHTML = renderPromoHtml('portal'); startPromoAutoScroll();
+      const p = loans.find(x => String(x.id) === String(id));
+      const el = document.getElementById('clientPortalContent');
+      if (!p) {
+        el.innerHTML = `<div class="card empty">No se encontró tu sesión. <br/><button type="button" class="btn btn-primary" style="margin-top:10px;" onclick="window.location.search='?login=1'">Iniciar sesión con Cédula y Clave</button></div>`;
+        return;
+      }
+      const c = calcClient(p);
+      const debtsList = c.debts.map((d, i) => {
+        const dc = calcDebt(d);
+        return `<div class="debt-row">
+          <div><strong>Tramo ${i + 1} (${d.corte === 'fin' ? 'Fin de mes' : 'Día 16'})</strong><br/><span class="client-sub">Cap ${fmt(dc.capital)} • Int ${fmt(dc.interes)} • Demora ${fmt(dc.mora)}</span></div>
+          <strong>${fmt(dc.saldo)}</strong>
+        </div>`;
+      }).join('');
+      el.innerHTML = `
+        <div class="card" style="text-align:center;">
+          ${p.fotoPerfil ? `<img src="${p.fotoPerfil}" class="avatar-lg" alt="Perfil" />` : `<div class="avatar-lg">${(p.cliente || 'U').charAt(0).toUpperCase()}</div>`}
+          <div class="client-name" style="font-size:1.12rem;">${p.cliente}</div>
+          <div class="client-sub">Cédula: ${p.cedula || ''} • ${p.telefono || ''}</div>
+          <span class="badge ${p.porAprobar ? 'badge-pend' : 'badge-ok'}" style="display:inline-block;margin-top:6px;">
+            ${p.porAprobar ? '⏳ En revisión' : '✅ Cuenta Activa'}
+          </span>
+          <div class="metrics">
+            <div><span>Capital</span><strong>${fmt(c.capital)}</strong></div>
+            <div><span>Demora</span><strong>${fmt(c.mora)}</strong></div>
+            <div><span>Saldo</span><strong>${fmt(c.saldo)}</strong></div>
+          </div>
+          <div class="debt-pill" style="text-align:left;">${debtsList}</div>
+          <div class="actions" style="margin-top:10px;">
+            <button type="button" class="btn btn-primary" onclick="openModal('requestCreditModal')">➕ Solicitar Crédito / Aumento</button>
+            <button type="button" class="btn btn-outline" onclick="openInvoiceModal('${p.id}')">🧾 Mi Factura</button>
+          </div>
+          <div class="actions" style="margin-top:8px;">
+            <button type="button" class="btn btn-outline" onclick="openAutoCredsForUser('${p.id}')">🔐 Credenciales</button>
+            <button type="button" class="btn btn-outline" onclick="setupBiometric()">👆 Huella</button>
+          </div>
+        </div>`;
+
+      const chatBox = document.getElementById('chatMessagesBox');
+      if (!Array.isArray(p.chat)) {
+        p.chat = [{ id: 'SYS_0', sender: 'admin', text: '¡Hola! Escríbenos aquí si necesitas ayuda.', time: 'Soporte' }];
+      }
+      p.chat.forEach((m, idx) => { if (!m.id) m.id = 'M_' + p.id + '_' + idx; });
+      const msgs = p.chat;
+      chatBox.innerHTML = msgs.map((m, idx) => {
+        const editedTag = m.edited ? ' • editado' : '';
+        return `<div class="chat-msg ${m.sender}" data-msg-id="${m.id}">
+          <div class="chat-msg-text">${m.text}</div>
+          <small>${m.time || ''}${editedTag}</small>
+          <div class="chat-msg-actions">
+            <button type="button" class="chat-msg-btn" data-chat-edit="${m.id}" data-chat-idx="${idx}">✏️ Editar</button>
+            <button type="button" class="chat-msg-btn" data-chat-del="${m.id}" data-chat-idx="${idx}">🗑️ Eliminar</button>
+          </div>
+        </div>`;
+      }).join('');
+      chatBox.scrollTop = chatBox.scrollHeight;
+      document.getElementById('clientChatWaBtn').href = waLink(cfg.ownerTel, `Hola, soy ${p.cliente} (${p.cedula}).`);
+    }
+
+    function openAutoCredsForUser(id) {
+      const u = loans.find(x => String(x.id) === String(id));
+      if (!u) return;
+      lastRegisteredUser = u;
+      document.getElementById('autoCredsText').value = buildAutoCredsText(u);
+      openModal('autoCredsModal');
+    }
+
+    function checkPinLock() {
+      const ov = document.getElementById('pinOverlay');
+      const lockBtn = document.getElementById('btnLockApp');
+      if (pinUnlocked) { ov.hidden = true; lockBtn.classList.remove('hidden'); }
+      else { ov.hidden = false; lockBtn.classList.add('hidden'); }
+    }
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      const mins = Number(cfg.idleMinutes || 0);
+      if (!mins || !pinUnlocked) return;
+      idleTimer = setTimeout(() => { pinUnlocked = false; sessionStorage.removeItem('pc_pin_ok'); checkPinLock(); }, mins * 60000);
+    }
+
+    (function readHashToken() {
+      const m = (window.location.hash || '').match(/#(?:reg|auth)=([^&]+)/);
+      if (!m) return;
+      try {
+        const ficha = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+        if (ficha && ficha.id && ficha.cliente) {
+          upsertLoan(Object.assign({}, ficha, { updatedAt: Number(ficha.updatedAt || Date.now()) }));
+          saveDB(); localStorage.setItem('pc_last_client_id', ficha.id);
+        }
+      } catch {}
+    })();
+
+    document.addEventListener('DOMContentLoaded', () => {
+      applyTheme(cfg.themeMode);
+      restoreFromIDB(true);
+      updateNotifStatus();
+
+      // Cargar ajustes + publicidad múltiple + planilla de despliegue
+      const pr = cfg.promo || DEFAULT_CFG.promo;
+      const firstSlide = (pr.slides && pr.slides[0]) || {};
+      document.getElementById('cfgPromoTag').value = firstSlide.tag || 'PROMO';
+      document.getElementById('cfgPromoTitle').value = '';
+      document.getElementById('cfgPromoDesc').value = '';
+      document.getElementById('cfgPromoUrl').value = '';
+      renderPromoManager();
+
+      const dp = cfg.deploy || DEFAULT_CFG.deploy;
+      document.getElementById('deployProvider').value = dp.provider || 'webhook';
+      document.getElementById('deployEndpoint').value = dp.endpoint || '';
+      document.getElementById('deployBranch').value = dp.branch || 'main';
+      document.getElementById('deployToken').value = dp.token || '';
+      document.getElementById('deployIncludeBackup').value = dp.includeBackup || 'full';
+      if (dp.lastDeployAt) document.getElementById('deployStatusMsg').textContent = 'Última subida: ' + dp.lastDeployAt;
+
+      document.getElementById('cfgInteres').value = cfg.interesPct;
+      document.getElementById('cfgMora').value = cfg.moraDiaria;
+      document.getElementById('cfgIdleMinutes').value = cfg.idleMinutes;
+      document.getElementById('cfgOwnerTel').value = cfg.ownerTel;
+      document.getElementById('cfgOwnerBanco').value = cfg.ownerBanco || '';
+      document.getElementById('cfgOwnerCedula').value = cfg.ownerCedula || '';
+      document.getElementById('cfgSyncUrl').value = cfg.syncUrl || '';
+      document.getElementById('cfgSyncKey').value = cfg.syncKey || '';
+
+      // Guardar Publicidad
+      let tempPromoImg = '';
+      document.getElementById('cfgPromoImgFile').addEventListener('change', async e => {
+        const d = await readImageAsDataURL(e.target.files[0], 240);
+        if (d) { tempPromoImg = d; const img = document.getElementById('prevPromoImg'); img.src = d; img.classList.add('show'); }
+      });
+      document.getElementById('btnSavePromo').addEventListener('click', () => {
+        const title = document.getElementById('cfgPromoTitle').value.trim();
+        const desc = document.getElementById('cfgPromoDesc').value.trim();
+        if (!title && !desc) return alert('Escribe un título o descripción para el anuncio.');
+        cfg.promo.active = true;
+        cfg.promo.slides = Array.isArray(cfg.promo.slides) ? cfg.promo.slides : [];
+        cfg.promo.slides.push({
+          id: 'P_' + Date.now(),
+          tag: document.getElementById('cfgPromoTag').value.trim() || 'PROMO',
+          title, desc,
+          url: document.getElementById('cfgPromoUrl').value.trim(),
+          img: tempPromoImg
+        });
+        tempPromoImg = '';
+        document.getElementById('cfgPromoTitle').value = '';
+        document.getElementById('cfgPromoDesc').value = '';
+        document.getElementById('cfgPromoUrl').value = '';
+        document.getElementById('prevPromoImg').classList.remove('show');
+        saveCfg(); renderOperator(); alert('Anuncio agregado al carrusel.');
+      });
+      document.getElementById('promoManagerList').addEventListener('click', e => {
+        const btn = e.target.closest('[data-del-promo]');
+        if (!btn) return;
+        const idx = Number(btn.dataset.delPromo);
+        cfg.promo.slides.splice(idx, 1);
+        saveCfg(); renderOperator();
+      });
+      document.addEventListener('click', e => {
+        const dot = e.target.closest('.promo-dot');
+        if (!dot) return;
+        const track = document.getElementById(dot.dataset.promoTarget);
+        const idx = Number(dot.dataset.promoIdx || 0);
+        if (track) track.scrollTo({ left: idx * (track.clientWidth || 1), behavior: 'smooth' });
+      });
+      document.getElementById('btnTogglePromo').addEventListener('click', () => {
+        cfg.promo.active = !cfg.promo.active;
+        saveCfg(); renderOperator(); alert(cfg.promo.active ? 'Carrusel activado.' : 'Carrusel desactivado.');
+      });
+
+      // Planilla de subida automática a cualquier servidor
+      function readDeployForm() {
+        return {
+          provider: document.getElementById('deployProvider').value,
+          endpoint: document.getElementById('deployEndpoint').value.trim(),
+          branch: document.getElementById('deployBranch').value.trim() || 'main',
+          token: document.getElementById('deployToken').value.trim(),
+          includeBackup: document.getElementById('deployIncludeBackup').value,
+          lastDeployAt: (cfg.deploy && cfg.deploy.lastDeployAt) || ''
+        };
+      }
+      document.getElementById('btnSaveDeployCfg').addEventListener('click', () => {
+        cfg.deploy = readDeployForm();
+        saveCfg();
+        alert('Planilla de servidor guardada.');
+      });
+      const btnSaveAppName = document.getElementById('btnSaveAppName');
+      if (btnSaveAppName) {
+        btnSaveAppName.addEventListener('click', () => {
+          const val = (document.getElementById('appNameInput').value || '').trim();
+          if (!val) { alert('Escribe un nombre para la app.'); return; }
+          cfg.appName = val;
+          try {
+            localStorage.setItem('prestacontrol_cfg', JSON.stringify(cfg));
+            if (window.notifyLiveSync) window.notifyLiveSync();
+          } catch {}
+          applyAppBranding();
+          alert('Nombre actualizado a: ' + val);
+        });
+      }
+      const btnInstallAppCard = document.getElementById('btnInstallAppCard');
+      if (btnInstallAppCard) {
+        btnInstallAppCard.addEventListener('click', () => {
+          const topInstall = document.getElementById('btnInstallApp');
+          if (topInstall) topInstall.click();
+        });
+      }
+      document.getElementById('btnTestSound').addEventListener('click', () => {
+        playNotifSound('chime');
+        alert('🔊 Sonido de notificación activado.');
+      });
+      document.getElementById('btnCopyGasCode').addEventListener('click', async () => {
+        const gasSnippet = `function doPost(e){var p=JSON.parse(e.postData.contents||'{}');var ss=SpreadsheetApp.getActiveSpreadsheet()||SpreadsheetApp.create('PrestaControl_Pro_DB');var s=ss.getSheetByName('Respaldo')||ss.insertSheet('Respaldo');s.getRange('A1').setValue(JSON.stringify(p));s.getRange('B1').setValue(new Date().toISOString());var f=DriveApp.getFoldersByName('PrestaControl_Pro_Backups');var d=f.hasNext()?f.next():DriveApp.createFolder('PrestaControl_Pro_Backups');d.createFile('backup_'+Date.now()+'.json',JSON.stringify(p,null,2),MimeType.PLAIN_TEXT);return ContentService.createTextOutput(JSON.stringify({ok:true,sheetUrl:ss.getUrl()})).setMimeType(ContentService.MimeType.JSON);}function doGet(e){var ss=SpreadsheetApp.getActiveSpreadsheet()||SpreadsheetApp.create('PrestaControl_Pro_DB');var s=ss.getSheetByName('Respaldo')||ss.insertSheet('Respaldo');return ContentService.createTextOutput(s.getRange('A1').getValue()||'{}').setMimeType(ContentService.MimeType.JSON);}`;
+        copyText(gasSnippet, 'Código Apps Script (Code.gs)');
+      });
+      document.getElementById('btnExportFullBundle').addEventListener('click', () => {
+        const bundle = {
+          app: 'PrestaControl Pro',
+          version: 'v28',
+          exportedAt: new Date().toISOString(),
+          backup: { loans, inboxMsgs, cfg: Object.assign({}, cfg, { deploy: Object.assign({}, cfg.deploy, { token: '' }) }) },
+          files: ['index.html', 'manifest.json', 'sw.js', '.nojekyll', 'README.md']
+        };
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' }));
+        a.download = `prestacontrol_bundle_${todayISO()}.json`;
+        a.click();
+      });
+      document.getElementById('btnRunAutoDeploy').addEventListener('click', async e => {
+        await withBusyButton(e.currentTarget, async () => {
+          const dp = readDeployForm();
+          cfg.deploy = dp;
+          saveCfg();
+          if (!dp.endpoint) return alert('Ingresa primero la URL / endpoint de tu servidor.');
+          const payload = {
+            app: 'PrestaControl Pro',
+            version: 'v28',
+            provider: dp.provider,
+            branch: dp.branch,
+            uploadedAt: new Date().toISOString(),
+            includeBackup: dp.includeBackup,
+            backup: { loans, inboxMsgs, promo: cfg.promo }
+          };
+          try {
+            const headers = { 'Content-Type': 'text/plain;charset=UTF-8' };
+            if (dp.token && dp.provider !== 'gas') headers['Authorization'] = 'Bearer ' + dp.token;
+            if (dp.token && dp.provider === 'gas') payload.syncKey = dp.token;
+            const res = await fetch(dp.endpoint, { method: 'POST', headers, body: JSON.stringify(payload) });
+            const stamp = todayISO() + ' ' + nowTime();
+            cfg.deploy.lastDeployAt = stamp + (res.ok ? ' (OK)' : ' (HTTP ' + res.status + ')');
+            saveCfg();
+            document.getElementById('deployStatusMsg').textContent = 'Última subida: ' + cfg.deploy.lastDeployAt;
+            alert(res.ok ? '✅ App y respaldo enviados al servidor.' : 'Respuesta del servidor: HTTP ' + res.status);
+          } catch (err) {
+            alert('No se pudo conectar (revisa CORS o usa "Descargar Paquete Completo"): ' + err.message);
+          }
+        });
+      });
+
+      // Modificar deuda / agregar tramo 16 o fin de mes
+      document.getElementById('editDebtSelect').addEventListener('change', e => {
+        const p = loans.find(x => String(x.id) === String(document.getElementById('editClientId').value));
+        if (!p) return;
+        const d = ensureDebts(p).find(x => String(x.id) === String(e.target.value));
+        if (d) loadDebtIntoForm(p.id, d);
+      });
+      document.getElementById('btnAddSecondDebt').addEventListener('click', () => {
+        const p = loans.find(x => String(x.id) === String(document.getElementById('editClientId').value));
+        if (!p) return;
+        const debts = ensureDebts(p);
+        const nextCorte = document.getElementById('editDebtCorte').value === '16' ? 'fin' : '16';
+        const newDebt = {
+          id: 'D_' + Date.now(),
+          corte: nextCorte,
+          capital: Number(document.getElementById('editDebtCapital').value || 50),
+          interesPct: Number(cfg.interesPct || 25),
+          mora: 0, abonado: 0, fechaVencimiento: todayISO(), pagado: false,
+          nota: nextCorte === 'fin' ? 'Préstamo fin de mes' : 'Préstamo día 16'
+        };
+        debts.push(newDebt);
+        p.updatedAt = Date.now(); saveDB();
+        openEditLoanModal(p.id, newDebt.id);
+        renderOperator();
+      });
+      document.getElementById('editLoanForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const p = loans.find(x => String(x.id) === String(document.getElementById('editClientId').value));
+        if (!p) return;
+        const debts = ensureDebts(p);
+        const d = debts.find(x => String(x.id) === String(document.getElementById('editDebtId').value));
+        if (!d) return;
+        d.corte = document.getElementById('editDebtCorte').value;
+        d.fechaVencimiento = document.getElementById('editDebtFecha').value;
+        d.capital = Number(document.getElementById('editDebtCapital').value || 0);
+        d.interesPct = Number(document.getElementById('editDebtInteresPct').value || 0);
+        d.mora = Number(document.getElementById('editDebtMora').value || 0);
+        d.abonado = Number(document.getElementById('editDebtAbonado').value || 0);
+        d.nota = document.getElementById('editDebtNota').value.trim();
+        p.capital = debts.reduce((s, x) => s + Number(x.capital || 0), 0);
+        p.mora = debts.reduce((s, x) => s + Number(x.mora || 0), 0);
+        p.updatedAt = Date.now();
+        saveDB(); closeModal('editLoanModal'); renderOperator();
+        alert('Préstamo y demora actualizados.');
+      });
+
+      // Solicitar crédito o aumento desde el menú del cliente
+      document.getElementById('requestCreditForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const p = loans.find(x => String(x.id) === String(currentPortalId));
+        if (!p) return;
+        const monto = Number(document.getElementById('reqCreditMonto').value || 0);
+        const corte = document.getElementById('reqCreditCorte').value;
+        const nota = document.getElementById('reqCreditNota').value.trim();
+        const stamp = todayISO() + ' ' + nowTime();
+        const msg = `Solicitud de crédito/aumento: ${fmt(monto)} (${corte === 'fin' ? 'Fin de mes' : 'Día 16'}) ${nota ? '- ' + nota : ''}`;
+        p.chat = Array.isArray(p.chat) ? p.chat : [];
+        p.chat.push({ sender: 'user', text: msg, time: stamp });
+        p.updatedAt = Date.now(); saveDB();
+        inboxMsgs.unshift({ id: 'REQ_' + Date.now(), loanId: p.id, sender: p.cliente, text: msg, time: stamp, reply: '' });
+        saveInbox();
+        sendLocalNotification('Solicitud de crédito', `${p.cliente} solicitó ${fmt(monto)}.`);
+        closeModal('requestCreditModal'); renderPortal(currentPortalId);
+        alert('Solicitud enviada al operador.');
+      });
+
+      // Factura
+      ['invNum','invFecha','invCliente','invCedula','invTel','invCapital','invInteres','invMora','invAbonado','invNotas']
+        .forEach(id => document.getElementById(id).addEventListener('input', renderInvoicePreview));
+      document.getElementById('btnInvJPG').addEventListener('click', downloadInvoiceJPG);
+      document.getElementById('btnInvPDF').addEventListener('click', () => { renderInvoicePreview(); window.print(); });
+      document.getElementById('btnInvWA').addEventListener('click', () => window.open(waLink(getInvoiceData().tel, `Factura ${getInvoiceData().num} - Total ${fmt(getInvoiceData().total)}`), '_blank'));
+      document.getElementById('btnInvTG').addEventListener('click', () => window.open(tgLink(`Factura ${getInvoiceData().num} - Total ${fmt(getInvoiceData().total)}`), '_blank'));
+
+      // Header y Seguridad
+      document.getElementById('btnNotifApp').addEventListener('click', requestNotifPermission);
+      document.getElementById('btnEnableNotif').addEventListener('click', requestNotifPermission);
+      document.getElementById('btnTestNotif').addEventListener('click', () => sendLocalNotification('PrestaControl Pro', '¡Alerta de prueba!'));
+      document.getElementById('btnThemeToggle').addEventListener('click', () => setThemeMode(resolveTheme(cfg.themeMode) === 'dark' ? 'light' : 'dark'));
+      document.querySelectorAll('.theme-choice').forEach(btn => btn.addEventListener('click', () => setThemeMode(btn.dataset.themeChoice)));
+      document.getElementById('btnInstallApp').addEventListener('click', async e => {
+        await withBusyButton(e.currentTarget, async () => {
+          if (deferredInstallPrompt) { deferredInstallPrompt.prompt(); await deferredInstallPrompt.userChoice; deferredInstallPrompt = null; }
+          else alert('Usa el menú del navegador -> "Instalar app".');
+        });
+      });
+      document.getElementById('btnUpdateApp').addEventListener('click', async e => {
+        await withBusyButton(e.currentTarget, async () => {
+          if ('serviceWorker' in navigator) { const regs = await navigator.serviceWorker.getRegistrations(); for (const r of regs) await r.update(); }
+          location.reload();
+        });
+      });
+      document.getElementById('btnLockApp').addEventListener('click', () => { pinUnlocked = false; sessionStorage.removeItem('pc_pin_ok'); checkPinLock(); });
+      document.getElementById('btnUnlock').addEventListener('click', () => {
+        if (document.getElementById('pinUnlockInput').value.trim() === String(cfg.pin || '1234')) {
+          pinUnlocked = true; sessionStorage.setItem('pc_pin_ok', '1'); document.getElementById('pinErrorMsg').textContent = ''; checkPinLock(); resetIdleTimer();
+        } else document.getElementById('pinErrorMsg').textContent = 'Clave incorrecta.';
+      });
+      document.getElementById('btnUnlockBio').addEventListener('click', async () => {
+        if (await verifyBiometric()) { pinUnlocked = true; sessionStorage.setItem('pc_pin_ok', '1'); checkPinLock(); resetIdleTimer(); }
+        else document.getElementById('pinErrorMsg').textContent = 'Huella no reconocida.';
+      });
+      document.getElementById('btnSetupBio').addEventListener('click', setupBiometric);
+      document.getElementById('btnSaveSecurity').addEventListener('click', () => {
+        const newPin = document.getElementById('cfgPin').value.trim();
+        if (newPin.length > 0 && newPin.length < 4) return alert('Mín. 4 caracteres.');
+        if (newPin.length >= 4) cfg.pin = newPin;
+        cfg.idleMinutes = Number(document.getElementById('cfgIdleMinutes').value) || 0;
+        saveCfg(); alert('Seguridad guardada.');
+      });
+
+      // Tabs & Filtros
+      document.getElementById('filterTabs').addEventListener('click', e => {
+        const btn = e.target.closest('.tab-btn'); if (!btn) return;
+        document.querySelectorAll('.tab-btn').forEach(b => { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
+        btn.classList.add('is-active'); btn.setAttribute('aria-pressed', 'true');
+        currentFilter = btn.dataset.filter; renderOperator();
+      });
+      document.getElementById('opBottomNav').addEventListener('click', e => {
+        const btn = e.target.closest('.nav-item'); if (!btn) return;
+        document.querySelectorAll('.nav-item').forEach(b => { b.classList.remove('is-active'); b.setAttribute('aria-pressed', 'false'); });
+        btn.classList.add('is-active'); btn.setAttribute('aria-pressed', 'true');
+        const tab = btn.dataset.tab;
+        ['Loans', 'Settings', 'Inbox', 'Reminders'].forEach(t => document.getElementById('opTab' + t).classList.toggle('hidden', t.toLowerCase() !== tab));
+      });
+
+      // Acciones clientes
+      document.getElementById('loansList').addEventListener('click', e => {
+        const profBtn = e.target.closest('[data-profile-id]'); if (profBtn) return openProfileModal(profBtn.dataset.profileId);
+        const invBtn = e.target.closest('[data-invoice-id]'); if (invBtn) return openInvoiceModal(invBtn.dataset.invoiceId);
+        const appBtn = e.target.closest('[data-approve-id]'); if (appBtn) return approveLoan(appBtn.dataset.approveId);
+        const delBtn = e.target.closest('[data-del-id]');
+        if (delBtn && confirm('¿Eliminar este registro?')) { loans = loans.filter(x => String(x.id) !== String(delBtn.dataset.delId)); saveDB(); renderOperator(); }
+      });
+
+      // Buzón
+      document.getElementById('inboxList').addEventListener('click', e => {
+        const delInboxBtn = e.target.closest('[data-inbox-del]');
+        if (delInboxBtn) {
+          const idx = Number(delInboxBtn.dataset.inboxDel);
+          if (!confirm('¿Eliminar este mensaje del buzón?')) return;
+          inboxMsgs.splice(idx, 1);
+          saveInbox();
+          renderOperator();
+          return;
+        }
+        const btn = e.target.closest('[data-reply-idx]'); if (!btn) return;
+        const i = Number(btn.dataset.replyIdx);
+        const txt = (document.getElementById('replyInp_' + i).value || '').trim(); if (!txt) return;
+        const m = inboxMsgs[i]; m.reply = txt; saveInbox();
+        const p = loans.find(x => (m.loanId && String(x.id) === String(m.loanId)) || (m.sender && x.cliente === m.sender));
+        if (p) { p.chat = Array.isArray(p.chat) ? p.chat : []; p.chat.push({ sender: 'admin', text: txt, time: todayISO() + ' ' + nowTime() }); p.updatedAt = Date.now(); saveDB(); }
+        renderOperator(); alert('Respuesta enviada.');
+      });
+
+      document.querySelectorAll('[data-close-modal]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.closeModal)));
+      document.getElementById('btnImportClient').addEventListener('click', () => {
+        const raw = prompt('Pega el JSON o enlace #reg= / #auth=:');
+        if (!raw) return;
+        try {
+          const m = raw.match(/#(?:reg|auth)=([^\s&]+)/);
+          const ficha = m ? JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1]))))) : JSON.parse(raw);
+          ficha.id = ficha.id || ('U_' + Date.now()); ficha.porAprobar = true; ficha.updatedAt = Date.now();
+          upsertLoan(ficha); saveDB(); renderOperator();
+        } catch { alert('Ficha inválida.'); }
+      });
+      document.getElementById('btnNewLoan').addEventListener('click', () => openModal('loanModal'));
+      document.getElementById('searchInput').addEventListener('input', renderOperator);
+      document.getElementById('btnCopyInvite').addEventListener('click', () => copyText(document.getElementById('inviteLinkInput').value, 'Enlace de registro'));
+      document.getElementById('btnCopyLoginLink').addEventListener('click', () => copyText(document.getElementById('loginLinkInput').value, 'Enlace de acceso'));
+
+      document.getElementById('btnSaveRules').addEventListener('click', () => {
+        cfg.interesPct = Number(document.getElementById('cfgInteres').value) || 0;
+        cfg.moraDiaria = Number(document.getElementById('cfgMora').value) || 0;
+        cfg.ownerTel = document.getElementById('cfgOwnerTel').value.trim();
+        cfg.ownerBanco = document.getElementById('cfgOwnerBanco').value.trim();
+        cfg.ownerCedula = document.getElementById('cfgOwnerCedula').value.trim();
+        saveCfg(); renderOperator(); alert('Reglas guardadas.');
+      });
+
+      // Registro
+      document.getElementById('regFotoPerfil').addEventListener('change', async e => {
+        const d = await readImageAsDataURL(e.target.files[0], 320);
+        if (d) { const img = document.getElementById('prevPerfil'); img.src = d; img.classList.add('show'); }
+      });
+      document.getElementById('clientRegisterForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const c1 = document.getElementById('regClave').value.trim();
+        const c2 = document.getElementById('regClave2').value.trim();
+        if (c1 !== c2) return alert('Las claves no coinciden.');
+        await withBusyButton(document.getElementById('btnSubmitRegister'), async () => {
+          const fotoPerfil = await readImageAsDataURL(document.getElementById('regFotoPerfil').files[0], 280);
+          const cap = Number(document.getElementById('regMonto').value);
+          const corte = document.getElementById('regCiclo').value;
+          const user = {
+            id: 'U_' + Date.now(),
+            cliente: document.getElementById('regNombre').value.trim(),
+            cedula: document.getElementById('regCedula').value.trim(),
+            telefono: document.getElementById('regTel1').value.trim(),
+            clave: c1,
+            pmBanco: document.getElementById('regBanco').value.trim(),
+            pmTel: document.getElementById('regPmTel').value.trim(),
+            pmCedula: document.getElementById('regPmCedula').value.trim(),
+            capital: cap, corte, cicloCobro: corte === 'fin' ? 'Fin de mes' : 'Día 16',
+            debts: [{ id: 'D_' + Date.now(), corte, capital: cap, interesPct: cfg.interesPct, mora: 0, abonado: 0, fechaVencimiento: todayISO(), pagado: false, nota: 'Préstamo inicial' }],
+            notas: document.getElementById('regNotas').value.trim(),
+            fotoPerfil, porAprobar: true, pagado: false,
+            chat: [{ sender: 'admin', text: '¡Bienvenido! Tu cuenta está creada.', time: todayISO() + ' ' + nowTime() }],
+            updatedAt: Date.now()
+          };
+          upsertLoan(user); saveDB();
+          localStorage.setItem('pc_last_client_id', user.id);
+          inboxMsgs.unshift({ id: 'REG_' + Date.now(), loanId: user.id, sender: user.cliente, text: `Nuevo registro (${fmt(cap)})`, time: todayISO() + ' ' + nowTime(), reply: '' });
+          saveInbox();
+          sendLocalNotification('Registro completado', `Bienvenido ${user.cliente}.`);
+          lastRegisteredUser = user;
+          document.getElementById('registerMode').classList.add('hidden');
+          document.getElementById('clientPortalMode').classList.remove('hidden');
+          document.getElementById('headerTitle').textContent = 'Mi Menú';
+          document.getElementById('headerSub').textContent = user.cliente;
+          renderPortal(user.id);
+          openAutoCredsForUser(user.id);
+        });
+      });
+
+      document.getElementById('btnSendCredsToSelfWa').addEventListener('click', () => { if (lastRegisteredUser) window.open(waLink(lastRegisteredUser.telefono, document.getElementById('autoCredsText').value), '_blank'); });
+      document.getElementById('btnSendCredsToSelfTg').addEventListener('click', () => window.open(tgLink(document.getElementById('autoCredsText').value), '_blank'));
+      document.getElementById('btnCopyAutoCreds').addEventListener('click', () => copyText(document.getElementById('autoCredsText').value, 'Credenciales'));
+      document.getElementById('btnSendCredsToOperator').addEventListener('click', () => { if (lastRegisteredUser) window.open(waLink(cfg.ownerTel, `Registro de ${lastRegisteredUser.cliente} (${lastRegisteredUser.cedula}) - ${buildAuthTokenUrl(lastRegisteredUser)}`), '_blank'); });
+      document.getElementById('btnEnterPortalNow').addEventListener('click', () => closeModal('autoCredsModal'));
+
+      // Login Cliente
+      document.getElementById('btnOpenClientLogin').addEventListener('click', () => { document.getElementById('registerMode').classList.add('hidden'); document.getElementById('clientLoginMode').classList.remove('hidden'); });
+      document.getElementById('btnGoToRegister').addEventListener('click', () => { document.getElementById('clientLoginMode').classList.add('hidden'); document.getElementById('registerMode').classList.remove('hidden'); });
+      document.getElementById('clientLoginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const ced = normId(document.getElementById('loginCedula').value);
+        const cl = document.getElementById('loginClave').value.trim();
+        const user = loans.find(x => normId(x.cedula) === ced && String(x.clave || '') === cl);
+        if (!user) return alert('Cédula o clave incorrecta.');
+        localStorage.setItem('pc_last_client_id', user.id);
+        document.getElementById('clientLoginMode').classList.add('hidden');
+        document.getElementById('clientPortalMode').classList.remove('hidden');
+        renderPortal(user.id);
+      });
+      document.getElementById('btnClientBioLogin').addEventListener('click', async () => {
+        const lastId = localStorage.getItem('pc_last_client_id');
+        if (!lastId) return alert('Inicia sesión una vez con tu cédula y clave.');
+        if (await verifyBiometric()) { document.getElementById('clientLoginMode').classList.add('hidden'); document.getElementById('clientPortalMode').classList.remove('hidden'); renderPortal(lastId); }
+      });
+      document.getElementById('btnPasteRecoveryToken').addEventListener('click', () => {
+        const raw = prompt('Pega el enlace #auth=:'); if (!raw) return;
+        const m = raw.match(/#(?:auth|reg)=([^\s&]+)/); if (!m) return;
+        const ficha = JSON.parse(decodeURIComponent(escape(atob(decodeURIComponent(m[1])))));
+        upsertLoan(ficha); saveDB();
+        document.getElementById('clientLoginMode').classList.add('hidden');
+        document.getElementById('clientPortalMode').classList.remove('hidden');
+        renderPortal(ficha.id);
+      });
+
+      // Chat: enviar, editar y eliminar mensajes
+      document.getElementById('btnSendChat').addEventListener('click', () => {
+        const inp = document.getElementById('chatInput'); const txt = inp.value.trim();
+        if (!txt || !currentPortalId) return;
+        const p = loans.find(x => String(x.id) === String(currentPortalId)); if (!p) return;
+        const stamp = todayISO() + ' ' + nowTime();
+        const msgId = 'MSG_' + Date.now();
+        p.chat = Array.isArray(p.chat) ? p.chat : [];
+        p.chat.push({ id: msgId, sender: 'user', text: txt, time: stamp }); p.updatedAt = Date.now(); saveDB();
+        inboxMsgs.unshift({ id: msgId, loanId: p.id, sender: p.cliente, text: txt, time: stamp, reply: '' }); saveInbox();
+        sendLocalNotification(`Mensaje de ${p.cliente}`, txt);
+        inp.value = ''; renderPortal(currentPortalId);
+      });
+
+      document.getElementById('chatMessagesBox').addEventListener('click', e => {
+        if (!currentPortalId) return;
+        const p = loans.find(x => String(x.id) === String(currentPortalId));
+        if (!p || !Array.isArray(p.chat)) return;
+
+        const editBtn = e.target.closest('[data-chat-edit]');
+        if (editBtn) {
+          const msgId = editBtn.dataset.chatEdit;
+          const idx = Number(editBtn.dataset.chatIdx);
+          const msg = p.chat.find(m => String(m.id) === String(msgId)) || p.chat[idx];
+          if (!msg) return;
+          const updated = prompt('Editar mensaje:', msg.text || '');
+          if (updated === null) return;
+          const clean = updated.trim();
+          if (!clean) return alert('El mensaje no puede quedar vacío.');
+          msg.text = clean;
+          msg.edited = true;
+          p.updatedAt = Date.now();
+          saveDB();
+          const inboxMatch = inboxMsgs.find(im => im.id === msg.id || (im.loanId === p.id && im.time === msg.time));
+          if (inboxMatch) { inboxMatch.text = clean; saveInbox(); }
+          renderPortal(currentPortalId);
+          return;
+        }
+
+        const delBtn = e.target.closest('[data-chat-del]');
+        if (delBtn) {
+          const msgId = delBtn.dataset.chatDel;
+          const idx = Number(delBtn.dataset.chatIdx);
+          if (!confirm('¿Eliminar este mensaje del chat?')) return;
+          const target = p.chat.find(m => String(m.id) === String(msgId)) || p.chat[idx];
+          p.chat = p.chat.filter((m, i) => target ? (m !== target) : (i !== idx));
+          p.updatedAt = Date.now();
+          saveDB();
+          if (target) {
+            inboxMsgs = inboxMsgs.filter(im => im.id !== target.id && !(im.loanId === p.id && im.text === target.text && im.time === target.time));
+            saveInbox();
+          }
+          renderPortal(currentPortalId);
+        }
+      });
+
+      // Nuevo préstamo operador
+      document.getElementById('loanForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const cap = Number(document.getElementById('loanCapital').value);
+        const corte = document.getElementById('loanCorte').value;
+        upsertLoan({
+          id: 'L_' + Date.now(),
+          cliente: document.getElementById('loanCliente').value.trim(),
+          cedula: document.getElementById('loanCedula').value.trim(),
+          telefono: document.getElementById('loanTel').value.trim(),
+          pmBanco: document.getElementById('loanBanco').value.trim(),
+          capital: cap, corte,
+          debts: [{ id: 'D_' + Date.now(), corte, capital: cap, interesPct: cfg.interesPct, mora: 0, abonado: 0, fechaVencimiento: todayISO(), pagado: false, nota: 'Préstamo inicial' }],
+          porAprobar: false, pagado: false, chat: [], updatedAt: Date.now()
+        });
+        saveDB(); closeModal('loanModal'); renderOperator();
+      });
+
+      // Export / Import
+      document.getElementById('btnExportJson').addEventListener('click', () => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(loans, null, 2)], { type: 'application/json' }));
+        a.download = `prestacontrol_backup_${todayISO()}.json`; a.click();
+      });
+      document.getElementById('btnRestoreIdb').addEventListener('click', () => restoreFromIDB(false));
+
+      // Sincronización en tiempo real entre pestañas (Operador <-> Cliente)
+      const syncChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel('prestacontrol_sync') : null;
+      function reloadLiveDataAndRefresh() {
+        try {
+          const freshLoans = JSON.parse(localStorage.getItem('prestacontrol_loans') || 'null');
+          if (Array.isArray(freshLoans)) loans = freshLoans;
+          const freshCfg = JSON.parse(localStorage.getItem('prestacontrol_cfg') || 'null');
+          if (freshCfg && typeof freshCfg === 'object') cfg = Object.assign({}, DEFAULT_CFG, freshCfg);
+          const freshInbox = JSON.parse(localStorage.getItem('prestacontrol_inbox') || 'null');
+          if (Array.isArray(freshInbox)) inboxMsgs = freshInbox;
+        } catch {}
+        if (!document.getElementById('clientPortalMode').classList.contains('hidden') && currentPortalId) {
+          renderPortal(currentPortalId);
+        }
+        if (!document.getElementById('operatorMode').classList.contains('hidden')) {
+          renderOperator();
+        }
+        playNotifSound('chime');
+      }
+      window.addEventListener('storage', e => {
+        if (!e.key || e.key.startsWith('prestacontrol_')) reloadLiveDataAndRefresh();
+      });
+      if (syncChannel) {
+        syncChannel.onmessage = () => reloadLiveDataAndRefresh();
+      }
+      window.notifyLiveSync = function() {
+        try { if (syncChannel) syncChannel.postMessage({ t: Date.now() }); } catch {}
+      };
+
+      // Helpers de vista limpia para cliente vs operador
+      function hideOperatorChrome() {
+        document.getElementById('operatorMode').classList.add('hidden');
+        document.getElementById('opBottomNav').classList.add('hidden');
+        const lockBtn = document.getElementById('btnLockApp');
+        if (lockBtn) lockBtn.classList.add('hidden');
+        const sub = document.getElementById('headerSub');
+        if (sub) sub.textContent = 'Portal de Cliente';
+      }
+
+      // Routing estricto:
+      // - ?operador=1 -> Panel del Operador (protegido por PIN si aplica)
+      // - ?registro=1 -> Registro de Cliente
+      // - ?login=1 -> Acceso de Cliente
+      // - ?portal=ID -> Mi Menú de Cliente (solo datos básicos)
+      // - Sin parámetros -> Por seguridad, abre en Acceso de Cliente (NO expone el panel del operador)
+      const params = new URLSearchParams(window.location.search);
+      const isOperatorRoute = params.get('operador') === '1' || params.get('admin') === '1';
+      if (params.get('registro') === '1') {
+        hideOperatorChrome();
+        document.getElementById('registerMode').classList.remove('hidden');
+      } else if (params.get('login') === '1') {
+        hideOperatorChrome();
+        document.getElementById('clientLoginMode').classList.remove('hidden');
+      } else if (params.get('portal')) {
+        hideOperatorChrome();
+        document.getElementById('clientPortalMode').classList.remove('hidden');
+        renderPortal(params.get('portal'));
+      } else if (isOperatorRoute) {
+        const sub = document.getElementById('headerSub');
+        if (sub) sub.textContent = 'Panel del Operador';
+        checkPinLock();
+        renderOperator();
+      } else {
+        hideOperatorChrome();
+        document.getElementById('clientLoginMode').classList.remove('hidden');
+      }
+
+      ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, resetIdleTimer, { passive: true }));
+    });
+
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstallPrompt = e; });
+    if ('serviceWorker' in navigator) { navigator.serviceWorker.register('sw.js').catch(() => {}); }
+  </script>
+</body>
+</html>
